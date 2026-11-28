@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "api/gemini/*.ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/|data/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
