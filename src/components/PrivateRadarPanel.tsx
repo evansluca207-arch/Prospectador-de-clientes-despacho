@@ -1,0 +1,1039 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  Copy,
+  FileDown,
+  Lock,
+  LogOut,
+  MapPin,
+  MessageCircle,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  Upload,
+} from 'lucide-react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { RADAR_PIN } from '../config/firmConfig';
+import { auth } from '../lib/firebase';
+import {
+  saveRadarProspectToCloud,
+  subscribeUserRadarProspects,
+  updateRadarProspectStatusInCloud,
+} from '../services/radarFirestore';
+import {
+  buildFirstContactWhatsAppUrl,
+  buildGoogleMapsSearchUrl,
+  computeRadarKpis,
+  DEMO_RADAR_PROSPECTS,
+  filterRadarProspects,
+  getProspectUrgency,
+  LEAD_STATUSES,
+  LeadStatus,
+  parseRadarImport,
+  RADAR_FUENTES,
+  RADAR_NOTES_STORAGE_KEY,
+  RADAR_PLAZAS,
+  RADAR_STATUS_STORAGE_KEY,
+  RadarFuente,
+  RadarPlaza,
+  RadarProspect,
+  RadarUrgency,
+} from '../utils/radarData';
+import { exportRadarProspectsToPdf } from '../utils/radarPdfExport';
+
+interface PrivateRadarPanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+function readStoredMap<T extends string>(key: string): Record<string, T> {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<string, T>;
+  } catch {
+    return {};
+  }
+}
+
+function writeStoredMap<T extends string>(key: string, map: Record<string, T>) {
+  try {
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+function getUrgencyBadgeStyle(urgency: RadarUrgency): {
+  classes: string;
+  label: string;
+} {
+  if (urgency === 'Alta') {
+    return {
+      classes: 'bg-red-50 text-red-700 border border-red-200',
+      label: 'Urgencia Alta',
+    };
+  }
+  if (urgency === 'Media') {
+    return {
+      classes: 'bg-amber-50 text-amber-800 border border-amber-200',
+      label: 'Urgencia Media',
+    };
+  }
+  return {
+    classes: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+    label: 'Preventivo',
+  };
+}
+
+export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
+  isOpen,
+  onClose,
+}) => {
+  const [unlocked, setUnlocked] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+
+  const [baseProspects, setBaseProspects] = useState<RadarProspect[]>(DEMO_RADAR_PROSPECTS);
+  const [cloudProspects, setCloudProspects] = useState<RadarProspect[] | null>(null);
+  const [dataSourceLabel, setDataSourceLabel] = useState<string>(
+    'Modo demostración · listo para /data/radar_prospectos.json'
+  );
+  const [statusMap, setStatusMap] = useState<Record<string, LeadStatus>>(() =>
+    readStoredMap<LeadStatus>(RADAR_STATUS_STORAGE_KEY)
+  );
+  const [notesMap, setNotesMap] = useState<Record<string, string>>(() =>
+    readStoredMap<string>(RADAR_NOTES_STORAGE_KEY)
+  );
+
+  // Filters & compact disclosure
+  const [plazaFilter, setPlazaFilter] = useState<'Todas' | RadarPlaza>('Todas');
+  const [fuenteFilter, setFuenteFilter] = useState<'Todas' | RadarFuente>('Todas');
+  const [estadoFilter, setEstadoFilter] = useState<'Todos' | LeadStatus>('Todos');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<{
+    type: 'info' | 'error';
+    text: string;
+  } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+
+  // Optional Firestore listener if already signed in
+  const [user, setUser] = useState<User | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Lock background page scroll while full-screen panel is active
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (!currentUser) {
+        setCloudProspects(null);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  const fetchExternalRadar = useCallback(async (manualTrigger: boolean) => {
+    setRefreshing(true);
+    if (manualTrigger) {
+      setActionFeedback(null);
+    }
+    try {
+      const url = `/data/radar_prospectos.json?t=${Date.now()}`;
+      const res = await fetch(url, {
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
+        const text = await res.text();
+        const parsed = parseRadarImport(text, 'radar_prospectos.json');
+        const timeStr = new Date().toLocaleTimeString('es-MX', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        if (parsed.length > 0) {
+          setBaseProspects(parsed);
+          setDataSourceLabel(`Actualizado desde /data/radar_prospectos.json (${timeStr})`);
+          if (manualTrigger) {
+            setActionFeedback({
+              type: 'info',
+              text: `Radar actualizado: ${parsed.length} prospectos cargados a las ${timeStr}.`,
+            });
+          }
+        } else if (manualTrigger) {
+          setActionFeedback({
+            type: 'info',
+            text: `Consulta fresca completada (${timeStr}): /data/radar_prospectos.json aún no contiene registros publicados; se mantienen los datos actuales.`,
+          });
+        }
+      } else if (manualTrigger) {
+        setActionFeedback({
+          type: 'error',
+          text: 'No se recibió una respuesta JSON válida desde /data/radar_prospectos.json.',
+        });
+      }
+    } catch {
+      if (manualTrigger) {
+        setActionFeedback({
+          type: 'error',
+          text: 'Error de red al consultar /data/radar_prospectos.json. Verifica la conexión.',
+        });
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  // Auto-load fresh /data/radar_prospectos.json when panel is unlocked
+  useEffect(() => {
+    if (!unlocked) return;
+    void fetchExternalRadar(false);
+  }, [unlocked, fetchExternalRadar]);
+
+  // Subscribe to Firestore when unlocked AND authenticated
+  useEffect(() => {
+    if (!unlocked || !user) return;
+    const unsub = subscribeUserRadarProspects(
+      user.uid,
+      (docs) => {
+        setCloudProspects(docs);
+      },
+      (err) => {
+        setActionFeedback({ type: 'error', text: err.message });
+      }
+    );
+    return () => unsub();
+  }, [unlocked, user]);
+
+  // Merge prospects + localStorage statuses
+  const mergedProspects = useMemo(() => {
+    const source =
+      cloudProspects && cloudProspects.length > 0 ? cloudProspects : baseProspects;
+    return source.map((p) => ({
+      ...p,
+      estado: statusMap[p.id] ?? p.estado,
+    }));
+  }, [cloudProspects, baseProspects, statusMap]);
+
+  const kpis = useMemo(() => computeRadarKpis(mergedProspects), [mergedProspects]);
+
+  const activeFilterCount =
+    (plazaFilter !== 'Todas' ? 1 : 0) +
+    (fuenteFilter !== 'Todas' ? 1 : 0) +
+    (estadoFilter !== 'Todos' ? 1 : 0);
+
+  const filteredProspects = useMemo(
+    () =>
+      filterRadarProspects(mergedProspects, {
+        plaza: plazaFilter,
+        fuente: fuenteFilter,
+        estado: estadoFilter,
+        search: searchQuery,
+      }),
+    [mergedProspects, plazaFilter, fuenteFilter, estadoFilter, searchQuery]
+  );
+
+  if (!isOpen) return null;
+
+  const handlePinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pinInput.trim() === RADAR_PIN) {
+      setUnlocked(true);
+      setPinError('');
+      setPinInput('');
+    } else {
+      setPinError('PIN incorrecto. Verifica la clave de acceso del despacho.');
+    }
+  };
+
+  const handleStatusChange = async (prospect: RadarProspect, nextStatus: LeadStatus) => {
+    const nextMap = { ...statusMap, [prospect.id]: nextStatus };
+    setStatusMap(nextMap);
+    writeStoredMap(RADAR_STATUS_STORAGE_KEY, nextMap);
+
+    if (user && cloudProspects?.some((cp) => cp.id === prospect.id)) {
+      try {
+        await updateRadarProspectStatusInCloud(user.uid, prospect.id, nextStatus);
+      } catch {
+        setActionFeedback({
+          type: 'error',
+          text: 'Estado guardado localmente; no se pudo actualizar en la nube.',
+        });
+      }
+    }
+  };
+
+  const handleNoteChange = (prospectId: string, value: string) => {
+    const nextNotes = { ...notesMap, [prospectId]: value };
+    setNotesMap(nextNotes);
+    writeStoredMap(RADAR_NOTES_STORAGE_KEY, nextNotes);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setActionFeedback(null);
+    try {
+      const text = await file.text();
+      const parsed = parseRadarImport(text, file.name);
+      if (parsed.length === 0) {
+        setActionFeedback({
+          type: 'error',
+          text: 'No se encontraron prospectos válidos en el archivo.',
+        });
+        return;
+      }
+      setBaseProspects(parsed);
+      setDataSourceLabel(`Importado manualmente: ${file.name}`);
+      setActionFeedback({
+        type: 'info',
+        text: `${parsed.length} prospectos cargados correctamente desde ${file.name}.`,
+      });
+
+      if (user) {
+        for (const item of parsed.slice(0, 50)) {
+          await saveRadarProspectToCloud(user.uid, item);
+        }
+      }
+    } catch {
+      setActionFeedback({
+        type: 'error',
+        text: 'Error al leer el archivo JSON/CSV. Verifica su estructura.',
+      });
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleExportPdf = () => {
+    if (filteredProspects.length === 0) {
+      setActionFeedback({
+        type: 'error',
+        text: 'No hay prospectos filtrados para exportar a PDF.',
+      });
+      return;
+    }
+
+    setExportingPdf(true);
+    try {
+      const { filename, count } = exportRadarProspectsToPdf({
+        prospects: filteredProspects,
+        notesMap,
+        filters: {
+          plaza: plazaFilter,
+          fuente: fuenteFilter,
+          estado: estadoFilter,
+          search: searchQuery,
+        },
+        dataSourceLabel,
+      });
+      setActionFeedback({
+        type: 'info',
+        text: `Reporte PDF generado: ${filename} (${count} ${count === 1 ? 'prospecto filtrado' : 'prospectos filtrados'}).`,
+      });
+    } catch {
+      setActionFeedback({
+        type: 'error',
+        text: 'No se pudo generar el reporte PDF. Intenta de nuevo.',
+      });
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
+  const handleCopyEmail = async (prospect: RadarProspect) => {
+    if (!prospect.correo) return;
+    try {
+      await navigator.clipboard.writeText(prospect.correo);
+      setCopiedId(prospect.id);
+      setTimeout(() => setCopiedId((curr) => (curr === prospect.id ? null : curr)), 2000);
+    } catch {
+      // Fallback noop if clipboard denied
+    }
+  };
+
+  const clearFilters = () => {
+    setPlazaFilter('Todas');
+    setFuenteFilter('Todas');
+    setEstadoFilter('Todos');
+    setSearchQuery('');
+  };
+
+  // Pantalla completa también para desbloqueo por PIN (sin ventana flotante borrosa)
+  if (!unlocked) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="radar-modal-title"
+        className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-slate-50 flex flex-col"
+      >
+        <header className="sticky top-0 z-20 bg-[#0F172A] text-white border-b border-slate-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Lock className="w-4 h-4 text-[#C5A059] shrink-0" aria-hidden="true" />
+            <span className="font-serif text-base sm:text-lg font-semibold truncate">
+              Radar Fiscal Tabasco &amp; Q. Roo
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-colors whitespace-nowrap"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Salir</span>
+          </button>
+        </header>
+
+        <div className="flex-1 flex items-center justify-center p-4 sm:p-6">
+          <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-[#0F172A] flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4 text-[#C5A059]" aria-hidden="true" />
+              </div>
+              <div>
+                <h2
+                  id="radar-modal-title"
+                  className="font-serif text-lg font-semibold text-slate-900"
+                >
+                  Acceso Privado del Despacho
+                </h2>
+                <p className="text-xs text-slate-500">LG Consultoría Jurídica &amp; Administrativa</p>
+              </div>
+            </div>
+
+            <form onSubmit={handlePinSubmit} className="mt-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="radar-pin-input"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  PIN de socios autorizado
+                </label>
+                <input
+                  id="radar-pin-input"
+                  type="password"
+                  inputMode="numeric"
+                  autoFocus
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    setPinError('');
+                  }}
+                  placeholder="Ingresa PIN (ej. 2026)"
+                  className="mt-2 w-full min-h-[46px] rounded-lg border border-slate-300 px-3.5 py-2.5 font-mono text-base tracking-widest text-slate-900 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                />
+                {pinError && (
+                  <p role="alert" className="mt-2 text-xs text-red-600 font-medium">
+                    {pinError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="submit"
+                  className="flex-1 min-h-[46px] rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+                >
+                  Desbloquear Radar
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[46px] px-4 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="radar-modal-title"
+      data-testid="radar-fullscreen-panel"
+      className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-slate-50"
+    >
+      {/* Encabezado fijo (sticky top-0) compacto y ejecutivo */}
+      <header className="sticky top-0 z-20 bg-[#0F172A] text-white border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <h2
+                id="radar-modal-title"
+                className="font-serif text-base sm:text-xl font-semibold text-white truncate"
+              >
+                Radar Fiscal Tabasco &amp; Q. Roo
+              </h2>
+              <p className="text-[11px] text-slate-300 truncate">{dataSourceLabel}</p>
+            </div>
+
+            {/* Botón Salir compacto visible en esquina superior en móvil */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Salir del Radar Fiscal"
+              className="sm:hidden inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Salir</span>
+            </button>
+          </div>
+
+          {/* Barra de acciones del encabezado */}
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,.csv"
+              onChange={(e) => void handleImportFile(e)}
+              aria-label="Importar JSON o CSV de prospectos"
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-[11px] sm:text-xs font-medium text-white hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Upload className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+              <span>Importar</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportPdf}
+              disabled={exportingPdf || filteredProspects.length === 0}
+              data-testid="radar-export-pdf-btn"
+              aria-label="Exportar prospectos filtrados a PDF"
+              title={
+                filteredProspects.length === 0
+                  ? 'No hay prospectos filtrados para exportar'
+                  : 'Descargar reporte PDF de los prospectos filtrados'
+              }
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-[11px] sm:text-xs font-medium text-white hover:bg-slate-700 transition-colors disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+            >
+              <FileDown className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+              <span>{exportingPdf ? 'Generando...' : 'Exportar PDF'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void fetchExternalRadar(true)}
+              disabled={refreshing}
+              data-testid="radar-refresh-btn"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#C5A059] text-[#0F172A] text-[11px] sm:text-xs font-semibold hover:bg-[#D5B26B] transition-colors disabled:opacity-70 whitespace-nowrap shrink-0"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{refreshing ? 'Actualizando...' : 'Actualizar Radar'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Salir del Radar Fiscal"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Salir</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Contenido principal compacto: KPIs + Buscador + Filtros + Prospectos inmediatamente visibles */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4">
+        {/* 3 mini-tarjetas KPI compactas */}
+        <div
+          data-testid="radar-kpi-bar"
+          className="grid grid-cols-3 gap-2.5 sm:gap-4"
+        >
+          <div className="rounded-lg bg-white border border-slate-200 px-3 py-2.5 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-medium text-slate-500 truncate">Total</p>
+            <p
+              data-testid="radar-kpi-total"
+              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-[#0F172A]"
+            >
+              {kpis.total}
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-white border border-slate-200 px-3 py-2.5 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-medium text-slate-500 truncate">Urgencia Alta</p>
+            <p
+              data-testid="radar-kpi-high-urgency"
+              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-red-700"
+            >
+              {kpis.highUrgency}
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-white border border-slate-200 px-3 py-2.5 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-medium text-slate-500 truncate">Contactados</p>
+            <p
+              data-testid="radar-kpi-contacted"
+              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-emerald-700"
+            >
+              {kpis.contacted}
+            </p>
+          </div>
+        </div>
+
+        {/* Buscador siempre visible + Botón colapsable "Filtros" */}
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 min-w-0">
+              <Search
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Buscar prospecto por RFC, razón social o detalle"
+                placeholder="Buscar por RFC, empresa o detalle..."
+                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+              />
+            </div>
+
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="radar-filters-drawer"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                filtersOpen || activeFilterCount > 0
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
+              <span>
+                Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+              </span>
+            </button>
+          </div>
+
+          {filtersOpen && (
+            <div
+              id="radar-filters-drawer"
+              className="rounded-lg bg-white border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+            >
+              <div>
+                <label
+                  htmlFor="radar-filter-plaza"
+                  className="block text-[11px] font-semibold text-slate-600 mb-1"
+                >
+                  Plaza
+                </label>
+                <select
+                  id="radar-filter-plaza"
+                  value={plazaFilter}
+                  onChange={(e) => setPlazaFilter(e.target.value as 'Todas' | RadarPlaza)}
+                  className="w-full min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                >
+                  <option value="Todas">Todas las plazas</option>
+                  {RADAR_PLAZAS.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="radar-filter-fuente"
+                  className="block text-[11px] font-semibold text-slate-600 mb-1"
+                >
+                  Fuente
+                </label>
+                <select
+                  id="radar-filter-fuente"
+                  value={fuenteFilter}
+                  onChange={(e) => setFuenteFilter(e.target.value as 'Todas' | RadarFuente)}
+                  className="w-full min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                >
+                  <option value="Todas">Todas las fuentes</option>
+                  {RADAR_FUENTES.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="radar-filter-estado"
+                  className="block text-[11px] font-semibold text-slate-600 mb-1"
+                >
+                  Estado
+                </label>
+                <select
+                  id="radar-filter-estado"
+                  value={estadoFilter}
+                  onChange={(e) => setEstadoFilter(e.target.value as 'Todos' | LeadStatus)}
+                  className="w-full min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                >
+                  <option value="Todos">Todos los estados</option>
+                  {LEAD_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Feedback de recarga / importación */}
+        {actionFeedback && (
+          <div
+            role="status"
+            data-testid="radar-action-feedback"
+            className={`rounded-lg border px-4 py-2.5 text-xs flex items-center justify-between gap-3 ${
+              actionFeedback.type === 'error'
+                ? 'border-red-200 bg-red-50 text-red-700'
+                : 'border-slate-200 bg-white text-slate-700'
+            }`}
+          >
+            <span>{actionFeedback.text}</span>
+            <button
+              type="button"
+              onClick={() => setActionFeedback(null)}
+              className="text-slate-500 hover:text-slate-900 font-medium shrink-0"
+            >
+              Ocultar
+            </button>
+          </div>
+        )}
+
+        {/* Contador compacto de resultados */}
+        <div className="flex items-center justify-between text-xs text-slate-500">
+          <span>
+            Mostrando{' '}
+            <strong className="font-mono tabular-nums text-slate-800">
+              {filteredProspects.length}
+            </strong>{' '}
+            de{' '}
+            <strong className="font-mono tabular-nums text-slate-800">
+              {mergedProspects.length}
+            </strong>{' '}
+            prospectos
+          </span>
+          {(activeFilterCount > 0 || searchQuery.trim().length > 0) && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-[#9A7A3A] hover:text-[#0F172A] font-semibold"
+            >
+              Limpiar filtros
+            </button>
+          )}
+        </div>
+
+        {/* Lista vacía */}
+        {filteredProspects.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center space-y-2">
+            <p className="text-sm font-semibold text-slate-900">
+              No hay prospectos que coincidan con los filtros actuales
+            </p>
+            <p className="text-xs text-slate-500">
+              Ajusta la búsqueda o limpia los filtros para ver todos los registros del Radar.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* VISTA MÓVIL (md:hidden): Tarjetas verticales limpias sin scroll lateral */}
+            <div data-testid="radar-mobile-cards" className="md:hidden space-y-3 pb-8">
+              {filteredProspects.map((p) => {
+                const urgency = getProspectUrgency(p);
+                const urgencyBadge = getUrgencyBadgeStyle(urgency);
+                const noteValue = notesMap[p.id] ?? '';
+
+                return (
+                  <article
+                    key={p.id}
+                    data-testid={`radar-card-${p.id}`}
+                    className="rounded-xl bg-white border border-slate-200 p-4 space-y-3.5"
+                  >
+                    {/* Arriba: Nombre en negritas, RFC debajo y dos insignias pequeñas (Urgencia + Fuente) */}
+                    <div className="space-y-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900 leading-snug break-words">
+                          {p.razonSocial}
+                        </h3>
+                        <p className="mt-0.5 font-mono text-xs text-slate-500">{p.rfc}</p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${urgencyBadge.classes}`}
+                        >
+                          {urgencyBadge.label}
+                        </span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0F172A]/5 text-[#0F172A] border border-slate-200">
+                          {p.fuente}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Centro: Plaza, fecha de detección y texto completo del detalle */}
+                    <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-600">
+                        <span className="font-semibold text-slate-800">{p.plaza}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums text-slate-500">
+                          Detectado: {p.fechaDeteccion}
+                        </span>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed">{p.detalle}</p>
+                    </div>
+
+                    {/* Seguimiento: Selector de estatus + Notas privadas (auto-guardado localStorage) */}
+                    <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+                      <div>
+                        <label
+                          htmlFor={`mobile-status-${p.id}`}
+                          className="block text-[11px] font-semibold text-slate-600 mb-1"
+                        >
+                          Estatus de seguimiento
+                        </label>
+                        <select
+                          id={`mobile-status-${p.id}`}
+                          value={p.estado}
+                          onChange={(e) =>
+                            void handleStatusChange(p, e.target.value as LeadStatus)
+                          }
+                          className="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                        >
+                          {LEAD_STATUSES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor={`mobile-note-${p.id}`}
+                          className="block text-[11px] font-semibold text-slate-600 mb-1"
+                        >
+                          Notas privadas
+                        </label>
+                        <textarea
+                          id={`mobile-note-${p.id}`}
+                          rows={2}
+                          value={noteValue}
+                          onChange={(e) => handleNoteChange(p.id, e.target.value)}
+                          placeholder="Escribe seguimiento, nombre de contacto o fecha de llamada..."
+                          className="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 resize-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Abajo: Fila de 3 botones táctiles cómodos (WhatsApp, Correo, Maps) */}
+                    <div className="pt-1 grid grid-cols-3 gap-2">
+                      <a
+                        href={buildFirstContactWhatsAppUrl(p)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-2.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+                        <span>WhatsApp</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyEmail(p)}
+                        disabled={!p.correo}
+                        aria-label={`Copiar correo de ${p.razonSocial}`}
+                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-40 transition-colors whitespace-nowrap"
+                      >
+                        {copiedId === p.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                            <span className="text-emerald-700">Copiado</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+                            <span>Correo</span>
+                          </>
+                        )}
+                      </button>
+
+                      <a
+                        href={buildGoogleMapsSearchUrl(p)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Buscar ${p.razonSocial} en Google Maps`}
+                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                        <span>Maps</span>
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* VISTA ESCRITORIO (hidden md:block): Tabla completa en pantalla completa */}
+            <div
+              data-testid="radar-desktop-table"
+              className="hidden md:block rounded-xl border border-slate-200 bg-white overflow-x-auto"
+            >
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
+                    <th className="py-3 px-5">Empresa / RFC y Detalle</th>
+                    <th className="py-3 px-4">Plaza, Fuente y Urgencia</th>
+                    <th className="py-3 px-4">Seguimiento y Notas Privadas</th>
+                    <th className="py-3 px-5 text-right">Acciones Rápidas</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs">
+                  {filteredProspects.map((p) => {
+                    const urgency = getProspectUrgency(p);
+                    const urgencyBadge = getUrgencyBadgeStyle(urgency);
+                    const noteValue = notesMap[p.id] ?? '';
+
+                    return (
+                      <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-3.5 px-5 align-top max-w-md">
+                          <div className="font-bold text-slate-900">{p.razonSocial}</div>
+                          <div className="mt-0.5 font-mono text-[11px] text-slate-500">{p.rfc}</div>
+                          <p className="mt-1.5 text-slate-600 leading-relaxed">{p.detalle}</p>
+                        </td>
+
+                        <td className="py-3.5 px-4 align-top whitespace-nowrap">
+                          <div className="font-semibold text-slate-900">{p.plaza}</div>
+                          <div className="mt-1.5 flex flex-col items-start gap-1">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${urgencyBadge.classes}`}
+                            >
+                              {urgencyBadge.label}
+                            </span>
+                            <span className="text-[#9A7A3A] font-semibold">{p.fuente}</span>
+                          </div>
+                          <div className="mt-1.5 font-mono tabular-nums text-[11px] text-slate-500">
+                            Detectado: {p.fechaDeteccion}
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4 align-top min-w-[230px]">
+                          <div className="space-y-2">
+                            <select
+                              aria-label={`Estado del prospecto ${p.razonSocial}`}
+                              value={p.estado}
+                              onChange={(e) =>
+                                void handleStatusChange(p, e.target.value as LeadStatus)
+                              }
+                              className="w-full min-h-[36px] rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                            >
+                              {LEAD_STATUSES.map((st) => (
+                                <option key={st} value={st}>
+                                  {st}
+                                </option>
+                              ))}
+                            </select>
+
+                            <input
+                              type="text"
+                              aria-label={`Notas privadas para ${p.razonSocial}`}
+                              value={noteValue}
+                              onChange={(e) => handleNoteChange(p.id, e.target.value)}
+                              placeholder="Notas privadas..."
+                              className="w-full min-h-[34px] rounded-md border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#0F172A] focus:outline-none"
+                            />
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-5 align-top">
+                          <div className="flex items-center justify-end gap-2">
+                            <a
+                              href={buildFirstContactWhatsAppUrl(p)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Abrir WhatsApp con guion consultivo"
+                              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-md bg-[#0F172A] text-white font-semibold hover:bg-slate-800 whitespace-nowrap"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
+                              WhatsApp
+                            </a>
+
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyEmail(p)}
+                              disabled={!p.correo}
+                              aria-label={`Copiar correo de ${p.razonSocial}`}
+                              className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 whitespace-nowrap"
+                            >
+                              {copiedId === p.id ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                                  <span className="text-emerald-700">Copiado</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>Correo</span>
+                                </>
+                              )}
+                            </button>
+
+                            <a
+                              href={buildGoogleMapsSearchUrl(p)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Buscar ${p.razonSocial} en Google Maps`}
+                              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                            >
+                              <MapPin className="w-3.5 h-3.5 text-[#9A7A3A]" aria-hidden="true" />
+                              <span>Maps</span>
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "RadarProspect": {
+      "title": "RadarProspect",
+      "description": "Prospecto fiscal o corporativo detectado en Villahermosa (Tabasco) o Cancún (Quintana Roo) dentro del panel privado del despacho.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identificador único del prospecto."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de Firebase Auth del socio o abogado propietario del registro."
+        },
+        "rfc": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9&\\-]+$",
+          "description": "Registro Federal de Contribuyentes normalizado."
+        },
+        "razonSocial": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Denominación o razón social de la empresa prospecto."
+        },
+        "plaza": {
+          "type": "string",
+          "enum": ["Villahermosa (Tabasco)", "Cancún (Quintana Roo)"],
+          "description": "Plaza geográfica del despacho."
+        },
+        "fuente": {
+          "type": "string",
+          "enum": [
+            "Estrados SAT/Estatal",
+            "69-B Presuntos",
+            "Art. 69 Créditos Exigibles",
+            "DENUE (Preventivo)"
+          ],
+          "description": "Fuente pública de detección."
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["Nuevo", "Contactado", "En Seguimiento", "Descartado"],
+          "description": "Estado comercial del lead en el CRM privado."
+        },
+        "fechaDeteccion": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "description": "Fecha de detección en formato YYYY-MM-DD."
+        },
+        "detalle": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Resumen técnico del acto o señal detectada."
+        },
+        "telefono": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Número de contacto corporativo o WhatsApp."
+        },
+        "correo": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Correo electrónico de contacto corporativo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación asignada por servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de última actualización asignada por servidor."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "rfc",
+        "razonSocial",
+        "plaza",
+        "fuente",
+        "estado",
+        "fechaDeteccion",
+        "detalle",
+        "telefono",
+        "correo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Documento marcador de rol administrador verificado para socios del despacho.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/radar_prospects/{prospectId}": {
+      "schema": { "$ref": "#/entities/RadarProspect" },
+      "description": "Prospectos privados del Radar Fiscal Tabasco & Q. Roo aislados por usuario autenticado."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Registro de administradores autorizados (solo lectura por el propio administrador)."
+    }
+  }
+}

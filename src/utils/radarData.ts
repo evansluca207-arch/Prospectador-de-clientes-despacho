@@ -1,0 +1,340 @@
+import { buildWhatsAppUrl } from '../config/firmConfig';
+import { parseCSVLine, normalizeText } from './csv69bParser';
+
+export type RadarPlaza = 'Villahermosa (Tabasco)' | 'Cancún (Quintana Roo)';
+
+export type RadarFuente =
+  | 'Estrados SAT/Estatal'
+  | '69-B Presuntos'
+  | 'Art. 69 Créditos Exigibles'
+  | 'DENUE (Preventivo)';
+
+export type LeadStatus = 'Nuevo' | 'Contactado' | 'En Seguimiento' | 'Descartado';
+
+export type RadarUrgency = 'Alta' | 'Media' | 'Preventivo';
+
+export interface RadarProspect {
+  id: string;
+  rfc: string;
+  razonSocial: string;
+  plaza: RadarPlaza;
+  fuente: RadarFuente;
+  estado: LeadStatus;
+  urgencia?: RadarUrgency;
+  fechaDeteccion: string;
+  detalle: string;
+  telefono: string;
+  correo: string;
+}
+
+export const RADAR_PLAZAS: RadarPlaza[] = [
+  'Villahermosa (Tabasco)',
+  'Cancún (Quintana Roo)',
+];
+
+export const RADAR_FUENTES: RadarFuente[] = [
+  'Estrados SAT/Estatal',
+  '69-B Presuntos',
+  'Art. 69 Créditos Exigibles',
+  'DENUE (Preventivo)',
+];
+
+export const LEAD_STATUSES: LeadStatus[] = [
+  'Nuevo',
+  'Contactado',
+  'En Seguimiento',
+  'Descartado',
+];
+
+export const RADAR_STATUS_STORAGE_KEY = 'vega_salgado_radar_statuses_v1';
+export const RADAR_NOTES_STORAGE_KEY = 'lg_radar_private_notes_v1';
+
+export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
+  {
+    id: 'rad-vhsa-01',
+    rfc: 'IMP200903KL4',
+    razonSocial: 'IMPULSORA DE LOGISTICA Y SUMINISTROS PETROLEROS TABASCO S DE RL',
+    plaza: 'Villahermosa (Tabasco)',
+    fuente: '69-B Presuntos',
+    estado: 'Nuevo',
+    fechaDeteccion: '2026-11-18',
+    detalle: 'Oficio global de presunción 500-05-2026-04119 · Ventana activa de 15 días hábiles para desvirtuar.',
+    telefono: '529931120044',
+    correo: 'direccion@impulsorapetroleratab.mx',
+  },
+  {
+    id: 'rad-vhsa-02',
+    rfc: 'CIV150821TR9',
+    razonSocial: 'CONSTRUCTORA E INGENIERIA INTEGRAL DEL SURESTE SA DE CV',
+    plaza: 'Villahermosa (Tabasco)',
+    fuente: 'Estrados SAT/Estatal',
+    estado: 'En Seguimiento',
+    fechaDeteccion: '2026-11-14',
+    detalle: 'Notificación por estrados de mandamiento de ejecución · Secretaría de Finanzas de Tabasco.',
+    telefono: '529932458810',
+    correo: 'administracion@ciisureste.com.mx',
+  },
+  {
+    id: 'rad-cun-01',
+    rfc: 'SCT210220MN8',
+    razonSocial: 'SOLUCIONES CORPORATIVAS Y TURISTICAS PENINSULARES SA DE CV',
+    plaza: 'Cancún (Quintana Roo)',
+    fuente: '69-B Presuntos',
+    estado: 'Nuevo',
+    fechaDeteccion: '2026-11-20',
+    detalle: 'Publicado en listado de presuntos SAT · Proveedor hotelero en Zona Hotelera Cancún.',
+    telefono: '529988401290',
+    correo: 'contraloria@sctpeninsulares.mx',
+  },
+  {
+    id: 'rad-cun-02',
+    rfc: 'INM180314QP6',
+    razonSocial: 'INMOBILIARIA Y DESARROLLOS NAUTICOS PUERTO MAYA SA DE CV',
+    plaza: 'Cancún (Quintana Roo)',
+    fuente: 'Art. 69 Créditos Exigibles',
+    estado: 'Contactado',
+    fechaDeteccion: '2026-11-12',
+    detalle: 'Registro en listado Art. 69 CFF por crédito exigible + revisión estatal SATQ.',
+    telefono: '529981904432',
+    correo: 'juridico@desarrollospuertomaya.mx',
+  },
+  {
+    id: 'rad-vhsa-03',
+    rfc: 'TRA171009DF2',
+    razonSocial: 'TRANSPORTES ESPECIALIZADOS Y GRUAS DEL GOLFO SA DE CV',
+    plaza: 'Villahermosa (Tabasco)',
+    fuente: 'Art. 69 Créditos Exigibles',
+    estado: 'Nuevo',
+    fechaDeteccion: '2026-11-22',
+    detalle: 'Crédito fiscal exigible publicado · Riesgo inminente de inmovilización bancaria.',
+    telefono: '529933519022',
+    correo: 'finanzas@gruasdelgolfo.mx',
+  },
+  {
+    id: 'rad-cun-03',
+    rfc: 'OPH190425BV7',
+    razonSocial: 'OPERADORA DE HOSPITALIDAD Y CLUBES DE PLAYA CARIBE SA DE CV',
+    plaza: 'Cancún (Quintana Roo)',
+    fuente: 'DENUE (Preventivo)',
+    estado: 'Nuevo',
+    fechaDeteccion: '2026-11-19',
+    detalle: 'Empresa con más de 120 colaboradores (DENUE) · Candidato a auditoría preventiva REPSE/IMSS y 69-B.',
+    telefono: '529982157780',
+    correo: 'gerencia@clubescaribe.com.mx',
+  },
+];
+
+export function sanitizeId(raw: string, fallbackIndex: number): string {
+  const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+  return cleaned || `prospect-${fallbackIndex + 1}`;
+}
+
+export function sanitizeRfc(raw: string): string {
+  const cleaned = normalizeText(raw).replace(/[^A-Z0-9&-]/g, '').slice(0, 20);
+  return cleaned.length >= 3 ? cleaned : 'XAXX010101000';
+}
+
+export function normalizePlaza(raw: string): RadarPlaza {
+  const clean = normalizeText(raw);
+  if (clean.includes('CANCUN') || clean.includes('QUINTANA') || clean.includes('QROO')) {
+    return 'Cancún (Quintana Roo)';
+  }
+  return 'Villahermosa (Tabasco)';
+}
+
+export function normalizeFuente(raw: string): RadarFuente {
+  const clean = normalizeText(raw);
+  if (clean.includes('69-B') || clean.includes('69B') || clean.includes('PRESUNT')) {
+    return '69-B Presuntos';
+  }
+  if (clean.includes('EXIGIBLE') || clean.includes('ART. 69') || clean.includes('ART 69')) {
+    return 'Art. 69 Créditos Exigibles';
+  }
+  if (clean.includes('DENUE') || clean.includes('PREVENT')) {
+    return 'DENUE (Preventivo)';
+  }
+  return 'Estrados SAT/Estatal';
+}
+
+export function normalizeLeadStatus(raw: string): LeadStatus {
+  const clean = normalizeText(raw);
+  if (clean.includes('CONTACT')) return 'Contactado';
+  if (clean.includes('SEGUIM')) return 'En Seguimiento';
+  if (clean.includes('DESCART')) return 'Descartado';
+  return 'Nuevo';
+}
+
+export function normalizeUrgency(raw: string): RadarUrgency | undefined {
+  const clean = normalizeText(raw);
+  if (!clean) return undefined;
+  if (clean.includes('ALTA') || clean.includes('CRITIC') || clean.includes('URGENT')) return 'Alta';
+  if (clean.includes('MEDIA') || clean.includes('MODERAD')) return 'Media';
+  if (clean.includes('BAJA') || clean.includes('PREVENT')) return 'Preventivo';
+  return undefined;
+}
+
+export function getProspectUrgency(prospect: RadarProspect): RadarUrgency {
+  if (prospect.urgencia) return prospect.urgencia;
+  if (
+    prospect.fuente === '69-B Presuntos' ||
+    prospect.fuente === 'Art. 69 Créditos Exigibles'
+  ) {
+    return 'Alta';
+  }
+  if (prospect.fuente === 'Estrados SAT/Estatal') {
+    return 'Media';
+  }
+  return 'Preventivo';
+}
+
+export interface RadarKpis {
+  total: number;
+  highUrgency: number;
+  contacted: number;
+}
+
+export function computeRadarKpis(prospects: RadarProspect[]): RadarKpis {
+  let highUrgency = 0;
+  let contacted = 0;
+  for (const p of prospects) {
+    if (getProspectUrgency(p) === 'Alta') highUrgency += 1;
+    if (p.estado === 'Contactado') contacted += 1;
+  }
+  return {
+    total: prospects.length,
+    highUrgency,
+    contacted,
+  };
+}
+
+export function parseRadarImport(content: string, filename: string): RadarProspect[] {
+  const trimmed = content.trim();
+  if (!trimmed) return [];
+
+  const isJson = filename.toLowerCase().endsWith('.json') || trimmed.startsWith('[') || trimmed.startsWith('{');
+  if (isJson) {
+    const parsed = JSON.parse(trimmed) as unknown;
+    const obj = typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : null;
+    const arr = Array.isArray(parsed)
+      ? parsed
+      : obj && Array.isArray(obj.prospectos)
+      ? obj.prospectos
+      : obj && Array.isArray(obj.records)
+      ? obj.records
+      : [];
+
+    return arr
+      .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
+      .map((item, idx) => ({
+        id: sanitizeId(String(item.id ?? item.rfc ?? `imp-${idx}`), idx),
+        rfc: sanitizeRfc(String(item.rfc ?? '')),
+        razonSocial: String(item.razonSocial ?? item.razon_social ?? item.nombre ?? 'Empresa sin denominación').trim().slice(0, 200),
+        plaza: normalizePlaza(String(item.plaza ?? item.ciudad ?? '')),
+        fuente: normalizeFuente(String(item.fuente ?? item.origen ?? '')),
+        estado: normalizeLeadStatus(String(item.estado ?? 'Nuevo')),
+        urgencia: normalizeUrgency(String(item.urgencia ?? '')),
+        fechaDeteccion: String(item.fechaDeteccion ?? item.fecha ?? new Date().toISOString().slice(0, 10)).slice(0, 32),
+        detalle: String(item.detalle ?? item.notas ?? 'Registro importado desde Radar Fiscal.').slice(0, 500),
+        telefono: String(item.telefono ?? item.whatsapp ?? '').slice(0, 30),
+        correo: String(item.correo ?? item.email ?? '').slice(0, 160),
+      }));
+  }
+
+  // CSV fallback
+  const lines = trimmed
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .split('\n')
+    .filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return [];
+
+  const headers = parseCSVLine(lines[0]).map(normalizeText);
+  const col = (keys: string[], fallback: number) => {
+    for (const k of keys) {
+      const idx = headers.findIndex((h) => h.includes(k));
+      if (idx !== -1) return idx;
+    }
+    return fallback;
+  };
+
+  const rfcIdx = col(['RFC'], 0);
+  const nameIdx = col(['RAZON', 'NOMBRE', 'EMPRESA'], 1);
+  const plazaIdx = col(['PLAZA', 'CIUDAD', 'ESTADO_GEO'], 2);
+  const fuenteIdx = col(['FUENTE', 'ORIGEN'], 3);
+  const statusIdx = col(['ESTATUS', 'ESTADO'], 4);
+  const dateIdx = col(['FECHA'], 5);
+  const detailIdx = col(['DETALLE', 'NOTA', 'ACTO'], 6);
+  const phoneIdx = col(['TELEFONO', 'WHATSAPP', 'TEL'], 7);
+  const emailIdx = col(['CORREO', 'EMAIL'], 8);
+
+  const items: RadarProspect[] = [];
+  for (let i = 1; i < lines.length; i += 1) {
+    const cols = parseCSVLine(lines[i]);
+    const razon = (cols[nameIdx] ?? '').trim();
+    if (!razon) continue;
+    const rfc = sanitizeRfc(cols[rfcIdx] ?? '');
+    items.push({
+      id: sanitizeId(`${rfc}-${i}`, i),
+      rfc,
+      razonSocial: razon.slice(0, 200),
+      plaza: normalizePlaza(cols[plazaIdx] ?? ''),
+      fuente: normalizeFuente(cols[fuenteIdx] ?? ''),
+      estado: normalizeLeadStatus(cols[statusIdx] ?? 'Nuevo'),
+      fechaDeteccion: (cols[dateIdx] ?? new Date().toISOString().slice(0, 10)).trim().slice(0, 32),
+      detalle: (cols[detailIdx] ?? 'Prospecto importado vía CSV.').trim().slice(0, 500),
+      telefono: (cols[phoneIdx] ?? '').trim().slice(0, 30),
+      correo: (cols[emailIdx] ?? '').trim().slice(0, 160),
+    });
+  }
+  return items;
+}
+
+export function filterRadarProspects(
+  prospects: RadarProspect[],
+  filters: {
+    plaza: 'Todas' | RadarPlaza;
+    fuente: 'Todas' | RadarFuente;
+    estado: 'Todos' | LeadStatus;
+    search: string;
+  }
+): RadarProspect[] {
+  const q = normalizeText(filters.search);
+  return prospects.filter((p) => {
+    if (filters.plaza !== 'Todas' && p.plaza !== filters.plaza) return false;
+    if (filters.fuente !== 'Todas' && p.fuente !== filters.fuente) return false;
+    if (filters.estado !== 'Todos' && p.estado !== filters.estado) return false;
+    if (q.length >= 2) {
+      const hay = normalizeText(`${p.rfc} ${p.razonSocial} ${p.detalle} ${p.correo}`);
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+export function buildFirstContactWhatsAppUrl(prospect: RadarProspect): string {
+  const cityLabel =
+    prospect.plaza === 'Villahermosa (Tabasco)' ? 'Villahermosa' : 'Cancún';
+  let contextPhrase = 'un aviso en publicaciones fiscales oficiales';
+  if (prospect.fuente === '69-B Presuntos') {
+    contextPhrase = 'una publicación reciente en el listado de presuntos del Art. 69-B del CFF con plazo acotado para desvirtuar';
+  } else if (prospect.fuente === 'Estrados SAT/Estatal') {
+    contextPhrase = 'una notificación reciente en estrados de autoridad fiscal que podría activar plazos de defensa';
+  } else if (prospect.fuente === 'Art. 69 Créditos Exigibles') {
+    contextPhrase = 'un registro público en listados del Art. 69 CFF que suele requerir revisión preventiva de cuentas y medios de defensa';
+  } else if (prospect.fuente === 'DENUE (Preventivo)') {
+    contextPhrase = 'nuestro programa de blindaje preventivo fiscal, laboral-IMSS y contractual para empresas en la región';
+  }
+
+  const msg = `Estimado equipo de ${prospect.razonSocial}, le saluda el área de Defensa Fiscal y Corporativa de LG Consultoría Jurídica & Administrativa (${cityLabel}). Con pleno respeto y carácter estrictamente informativo, identificamos en fuentes públicas ${contextPhrase}. Si aún no cuentan con estrategia legal en curso, quedamos a su disposición para una breve sesión confidencial sin compromiso.`;
+
+  const targetPhone = prospect.telefono.replace(/[^\d]/g, '');
+  if (targetPhone.length >= 10) {
+    return buildWhatsAppUrl(msg, targetPhone);
+  }
+  return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+}
+
+export function buildGoogleMapsSearchUrl(prospect: RadarProspect): string {
+  const query = `${prospect.razonSocial} ${prospect.plaza}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}

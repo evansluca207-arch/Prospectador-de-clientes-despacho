@@ -1,0 +1,6 @@
+{
+  "name": "Vega & Salgado — Defensa Fiscal y Corporativa",
+  "description": "PWA LegalTech para cálculo de plazos fatales en México, verificación 69-B SAT, diagnóstico de blindaje corporativo y consultoría fiscal en Villahermosa y Cancún.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

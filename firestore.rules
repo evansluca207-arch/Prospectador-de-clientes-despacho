@@ -1,0 +1,145 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny Everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'evansluca207@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPlaza(val) {
+      return val is string && val.size() <= 40 && (
+        val == 'Villahermosa (Tabasco)' ||
+        val == 'Cancún (Quintana Roo)'
+      );
+    }
+
+    function isValidFuente(val) {
+      return val is string && val.size() <= 40 && (
+        val == 'Estrados SAT/Estatal' ||
+        val == '69-B Presuntos' ||
+        val == 'Art. 69 Créditos Exigibles' ||
+        val == 'DENUE (Preventivo)'
+      );
+    }
+
+    function isValidEstado(val) {
+      return val is string && val.size() <= 24 && (
+        val == 'Nuevo' ||
+        val == 'Contactado' ||
+        val == 'En Seguimiento' ||
+        val == 'Descartado'
+      );
+    }
+
+    // Validation Blueprint for RadarProspect (called on BOTH create and update)
+    function isValidRadarProspect(data, userId, prospectId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'rfc', 'razonSocial', 'plaza', 'fuente',
+        'estado', 'fechaDeteccion', 'detalle', 'telefono', 'correo',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'rfc', 'razonSocial', 'plaza', 'fuente',
+        'estado', 'fechaDeteccion', 'detalle', 'telefono', 'correo',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) && data.id == prospectId &&
+      isValidId(data.ownerId) && data.ownerId == userId &&
+      data.rfc is string && data.rfc.size() >= 3 && data.rfc.size() <= 20 && data.rfc.matches('^[A-Z0-9&\\-]+$') &&
+      data.razonSocial is string && data.razonSocial.size() >= 2 && data.razonSocial.size() <= 200 &&
+      isValidPlaza(data.plaza) &&
+      isValidFuente(data.fuente) &&
+      isValidEstado(data.estado) &&
+      data.fechaDeteccion is string && data.fechaDeteccion.size() >= 8 && data.fechaDeteccion.size() <= 32 &&
+      data.detalle is string && data.detalle.size() <= 500 &&
+      data.telefono is string && data.telefono.size() <= 30 &&
+      data.correo is string && data.correo.size() <= 160 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /admins/{adminId} (Immutable from client SDKs) ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- Collection: /users/{userId}/radar_prospects/{prospectId} ---
+    match /users/{userId}/radar_prospects/{prospectId} {
+      allow get: if isValidId(userId) && isValidId(prospectId) && (isOwner(userId) || isAdmin());
+
+      allow list: if isEmailVerified() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.token.email == 'evansluca207@gmail.com'
+      );
+
+      allow create: if isEmailVerified() &&
+        isValidId(userId) &&
+        isValidId(prospectId) &&
+        isValidRadarProspect(incoming(), userId, prospectId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isOwner(userId) || isAdmin());
+
+      allow update: if isEmailVerified() &&
+        isValidId(userId) &&
+        isValidId(prospectId) &&
+        isValidRadarProspect(incoming(), userId, prospectId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) && (
+              // Action 1: Update lead status only
+              incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'updatedAt']) ||
+              // Action 2: Update contact & detail metadata
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'razonSocial', 'plaza', 'fuente', 'estado',
+                'fechaDeteccion', 'detalle', 'telefono', 'correo', 'updatedAt'
+              ])
+            )
+          )
+        );
+
+      allow delete: if isValidId(userId) && isValidId(prospectId) && (isOwner(userId) || isAdmin());
+    }
+  }
+}
