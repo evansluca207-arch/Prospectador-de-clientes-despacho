@@ -1,0 +1,40 @@
+name: Radar Fiscal Diario (SAT + DENUE + Estrados)
+
+on:
+  schedule:
+    # 13:00 UTC equivale a las 7:00 AM hora del centro de México
+    - cron: '0 13 * * 1-5'
+  workflow_dispatch: # Permite ejecutarlo manualmente con un clic cuando quieras
+
+permissions:
+  contents: write
+
+jobs:
+  ejecutar-radar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias y navegador Playwright
+        run: |
+          pip install -r scripts/requirements.txt
+          playwright install chromium
+
+      - name: Ejecutar Radar Fiscal
+        env:
+          INEGI_TOKEN: ${{ secrets.INEGI_TOKEN }}
+        run: python scripts/main.py
+
+      - name: Guardar cambios en el repositorio (actualiza Vercel)
+        run: |
+          git config --global user.name "Radar Legal Bot"
+          git config --global user.email "bot@radarlegal.mx"
+          git add public/data/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualización diaria de datos SAT y DENUE" && git push)
