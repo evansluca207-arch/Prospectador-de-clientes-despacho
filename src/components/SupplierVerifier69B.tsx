@@ -21,6 +21,7 @@ import {
   search69BRecords,
   Status69B,
 } from '../utils/csv69bParser';
+import { runLegalSearchWithGemini } from '../services/geminiClient';
 
 type DataSourceMode = 'json_live' | 'csv_local' | 'demo';
 
@@ -164,17 +165,9 @@ export const SupplierVerifier69B: React.FC = () => {
     setLiveSearching(true);
     setLiveError(null);
     try {
-      const res = await fetch('/api/gemini/legal-search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: `Verifica si el contribuyente o RFC "${query.trim()}" aparece en publicaciones oficiales del Artículo 69-B del CFF (lista negra SAT / DOF presuntos o definitivos).`,
-        }),
+      const data = await runLegalSearchWithGemini({
+        query: `Verifica si el contribuyente o RFC "${query.trim()}" aparece en publicaciones oficiales del Artículo 69-B del CFF (lista negra SAT / DOF presuntos o definitivos).`,
       });
-      const data = (await res.json()) as LiveSearchResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || 'Error al realizar búsqueda pública.');
-      }
       setLiveResult({ text: data.text, sources: data.sources ?? [] });
     } catch (err) {
       setLiveError(

@@ -28,6 +28,116 @@ function getGenAIClient(): GoogleGenAI {
   });
 }
 
+function formatServerGeminiError(error: unknown, fallback: string): { status: number; message: string } {
+  const raw = error instanceof Error ? error.message : String(error ?? '');
+  const lower = raw.toLowerCase();
+
+  if (
+    lower.includes('api_key_invalid') ||
+    lower.includes('api key not valid') ||
+    lower.includes('permission_denied') ||
+    lower.includes('403')
+  ) {
+    return {
+      status: 403,
+      message:
+        'La clave de API de Gemini configurada en Settings > Secrets no es válida o no tiene permisos suficientes.',
+    };
+  }
+
+  if (lower.includes('resource_exhausted') || lower.includes('429') || lower.includes('quota')) {
+    return {
+      status: 429,
+      message:
+        'Se alcanzó temporalmente el límite de consultas de la API de Gemini. Intenta nuevamente en unos momentos.',
+    };
+  }
+
+  if (lower.includes('unavailable') || lower.includes('503') || lower.includes('high demand')) {
+    return {
+      status: 503,
+      message:
+        'El servicio de Gemini presenta alta demanda temporal. Intenta nuevamente en unos segundos.',
+    };
+  }
+
+  if (lower.includes('not_found') || lower.includes('404')) {
+    return {
+      status: 404,
+      message: 'El modelo de Gemini configurado no está disponible temporalmente.',
+    };
+  }
+
+  return {
+    status: 500,
+    message: raw.trim() || fallback,
+  };
+}
+
+function isTransientCapacityError(error: unknown): boolean {
+  const raw = (error instanceof Error ? error.message : String(error ?? '')).toLowerCase();
+  return (
+    raw.includes('429') ||
+    raw.includes('resource_exhausted') ||
+    raw.includes('quota') ||
+    raw.includes('503') ||
+    raw.includes('unavailable') ||
+    raw.includes('high demand')
+  );
+}
+
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  params: {
+    primaryModel: string;
+    fallbackModel: string;
+    contents: unknown;
+    config?: Record<string, unknown>;
+    allowToolFallback?: boolean;
+  }
+) {
+  const { primaryModel, fallbackModel, contents, config, allowToolFallback = false } = params;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: primaryModel,
+      contents: contents as never,
+      config: config as never,
+    });
+    return { response, model: primaryModel, usedTools: Boolean(config?.tools) };
+  } catch (primaryErr) {
+    if (!isTransientCapacityError(primaryErr)) {
+      throw primaryErr;
+    }
+
+    if (fallbackModel !== primaryModel) {
+      try {
+        const response = await ai.models.generateContent({
+          model: fallbackModel,
+          contents: contents as never,
+          config: config as never,
+        });
+        return { response, model: fallbackModel, usedTools: Boolean(config?.tools) };
+      } catch (fallbackErr) {
+        if (!allowToolFallback || !config?.tools || !isTransientCapacityError(fallbackErr)) {
+          throw fallbackErr;
+        }
+      }
+    } else if (!allowToolFallback || !config?.tools) {
+      throw primaryErr;
+    }
+
+    // Final graceful fallback when grounding tool quota is temporarily exhausted
+    const { tools: _tools, toolConfig: _toolConfig, ...plainConfig } = config ?? {};
+    const response = await ai.models.generateContent({
+      model: fallbackModel,
+      contents: contents as never,
+      config: plainConfig as never,
+    });
+    return { response, model: fallbackModel, usedTools: false };
+  }
+}
+
 const LEGAL_ASSISTANT_SYSTEM_INSTRUCTION = `Eres el Asistente de Orientación Jurídica Preliminar del despacho LG Consultoría Jurídica & Administrativa (Derecho Fiscal, Administrativo, Mercantil, Civil y Bancario), con sedes en Villahermosa, Tabasco y Cancún, Quintana Roo, México.
 
 Reglas de actuación:
@@ -182,31 +292,33 @@ async function startServer() {
       }
 
       const ai = getGenAIClient();
-      const model =
+      const primaryModel =
         mode === 'fast' && !useSearch ? 'gemini-3.1-flash-lite' : 'gemini-4-hydrogen';
 
-      const response = await ai.models.generateContent({
-        model,
+      const { response, model, usedTools } = await generateWithFallback(ai, {
+        primaryModel,
+        fallbackModel: 'gemini-3.1-flash-lite',
         contents: sanitized,
         config: {
           systemInstruction: LEGAL_ASSISTANT_SYSTEM_INSTRUCTION,
           ...(useSearch ? { tools: [{ googleSearch: {} }] } : {}),
         },
+        allowToolFallback: true,
       });
 
       const text =
         response.text?.trim() ||
         'No fue posible generar una orientación en este momento. Intenta reformular tu consulta.';
-      const sources = useSearch ? extractWebSources(response) : [];
+      const sources = usedTools ? extractWebSources(response) : [];
 
       return res.json({ text, sources, model });
     } catch (error: unknown) {
       console.error('Error en /api/gemini/chat:', error);
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Error al consultar el asistente jurídico.';
-      return res.status(500).json({ error: message });
+      const { status, message } = formatServerGeminiError(
+        error,
+        'Error al consultar el asistente jurídico.'
+      );
+      return res.status(status).json({ error: message });
     }
   });
 
@@ -219,26 +331,30 @@ async function startServer() {
       }
 
       const ai = getGenAIClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const { response, usedTools } = await generateWithFallback(ai, {
+        primaryModel: 'gemini-4-hydrogen',
+        fallbackModel: 'gemini-3.1-flash-lite',
         contents: `Consulta jurídica vigente en México (prioriza fuentes oficiales como DOF, SAT, TFJA, SCJN, IMSS, Secretaría de Finanzas de Tabasco y SATQ): ${query.trim().slice(0, 1200)}`,
         config: {
           systemInstruction:
             'Resume hallazgos jurídicos y fiscales vigentes en México con precisión, claridad ejecutiva y fechas concretas. Responde en español en máximo 4 párrafos breves o viñetas concretas.',
           tools: [{ googleSearch: {} }],
         },
+        allowToolFallback: true,
       });
 
       const text =
         response.text?.trim() || 'No se encontraron referencias públicas actualizadas.';
-      const sources = extractWebSources(response);
+      const sources = usedTools ? extractWebSources(response) : [];
 
       return res.json({ text, sources });
     } catch (error: unknown) {
       console.error('Error en /api/gemini/legal-search:', error);
-      const message =
-        error instanceof Error ? error.message : 'Error al consultar Google Search.';
-      return res.status(500).json({ error: message });
+      const { status, message } = formatServerGeminiError(
+        error,
+        'Error al consultar Google Search.'
+      );
+      return res.status(status).json({ error: message });
     }
   });
 
@@ -263,8 +379,9 @@ async function startServer() {
         typeof lng === 'number' && Number.isFinite(lng) ? lng : baseCoords.longitude;
 
       const ai = getGenAIClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const { response, usedTools } = await generateWithFallback(ai, {
+        primaryModel: 'gemini-4-hydrogen',
+        fallbackModel: 'gemini-3.1-flash-lite',
         contents: `Ubica en ${baseCoords.label}, México: ${query.trim().slice(0, 500)}. Incluye direcciones, horarios habituales de atención y referencias útiles para acudir a diligencias o trámites presenciales.`,
         config: {
           tools: [{ googleMaps: {} }],
@@ -274,18 +391,21 @@ async function startServer() {
             },
           },
         },
+        allowToolFallback: true,
       });
 
       const text =
         response.text?.trim() || 'No se encontraron ubicaciones coincidentes.';
-      const places = extractMapsPlaces(response);
+      const places = usedTools ? extractMapsPlaces(response) : [];
 
       return res.json({ text, places, plaza: baseCoords.label });
     } catch (error: unknown) {
       console.error('Error en /api/gemini/maps:', error);
-      const message =
-        error instanceof Error ? error.message : 'Error al consultar Google Maps.';
-      return res.status(500).json({ error: message });
+      const { status, message } = formatServerGeminiError(
+        error,
+        'Error al consultar Google Maps.'
+      );
+      return res.status(status).json({ error: message });
     }
   });
 

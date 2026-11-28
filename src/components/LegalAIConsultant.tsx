@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   Compass,
+  Copy,
   ExternalLink,
   Globe,
   Loader2,
@@ -10,23 +12,25 @@ import {
   Send,
   Trash2,
 } from 'lucide-react';
-
-interface WebSource {
-  title: string;
-  uri: string;
-}
+import {
+  MapsPlace,
+  searchLegalMapsWithGemini,
+  sendLegalChatWithGemini,
+  WebSource,
+} from '../services/geminiClient';
+import {
+  CHAT_FONT_SIZE_OPTIONS,
+  CHAT_FONT_SIZE_STORAGE_KEY,
+  ChatFontSizeKey,
+  markdownToPlainText,
+} from '../utils/legalMarkdown';
+import { LegalMarkdown } from './LegalMarkdown';
 
 interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
   sources?: WebSource[];
-}
-
-interface MapsPlace {
-  title: string;
-  uri: string;
-  reviewSnippets: string[];
 }
 
 interface MapsResult {
@@ -56,6 +60,18 @@ const MAPS_PRESETS = [
   'Oficinas recaudadoras de Secretaría de Finanzas / SATQ',
 ];
 
+function readStoredFontSize(): ChatFontSizeKey {
+  try {
+    const saved = localStorage.getItem(CHAT_FONT_SIZE_STORAGE_KEY);
+    if (saved === 'normal' || saved === 'comfortable' || saved === 'large') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'comfortable';
+}
+
 export const LegalAIConsultant: React.FC = () => {
   const [subTab, setSubTab] = useState<'chat' | 'maps'>('chat');
 
@@ -64,9 +80,36 @@ export const LegalAIConsultant: React.FC = () => {
   const [chatInput, setChatInput] = useState('');
   const [useSearch, setUseSearch] = useState(true);
   const [fastMode, setFastMode] = useState(false);
+  const [fontSize, setFontSize] = useState<ChatFontSizeKey>(readStoredFontSize);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [chatLoading, setChatLoading] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const threadEndRef = useRef<HTMLDivElement | null>(null);
+
+  const activeFontOption =
+    CHAT_FONT_SIZE_OPTIONS.find((opt) => opt.key === fontSize) ??
+    CHAT_FONT_SIZE_OPTIONS[1];
+
+  const handleFontSizeChange = (nextSize: ChatFontSizeKey) => {
+    setFontSize(nextSize);
+    try {
+      localStorage.setItem(CHAT_FONT_SIZE_STORAGE_KEY, nextSize);
+    } catch {
+      // Ignore storage quota issues
+    }
+  };
+
+  const handleCopyAdvisorMessage = async (msg: ChatMessage) => {
+    try {
+      await navigator.clipboard.writeText(markdownToPlainText(msg.text));
+      setCopiedMsgId(msg.id);
+      setTimeout(() => {
+        setCopiedMsgId((curr) => (curr === msg.id ? null : curr));
+      }, 2000);
+    } catch {
+      // Ignore clipboard permission denial
+    }
+  };
 
   // Maps Grounding state
   const [mapsPlaza, setMapsPlaza] = useState<'villahermosa' | 'cancun'>('villahermosa');
@@ -102,23 +145,11 @@ export const LegalAIConsultant: React.FC = () => {
         .filter((m) => m.id !== 'welcome-msg')
         .map((m) => ({ role: m.role, text: m.text }));
 
-      const res = await fetch('/api/gemini/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: apiMessages,
-          useSearch: fastMode ? false : useSearch,
-          mode: fastMode ? 'fast' : 'standard',
-        }),
+      const data = await sendLegalChatWithGemini({
+        messages: apiMessages,
+        useSearch: fastMode ? false : useSearch,
+        mode: fastMode ? 'fast' : 'standard',
       });
-      const data = (await res.json()) as {
-        text?: string;
-        sources?: WebSource[];
-        error?: string;
-      };
-      if (!res.ok) {
-        throw new Error(data.error || 'Error al obtener respuesta del consultor.');
-      }
 
       const modelMsg: ChatMessage = {
         id: `model-${Date.now()}`,
@@ -162,20 +193,12 @@ export const LegalAIConsultant: React.FC = () => {
     setMapsLoading(true);
     setMapsError(null);
     try {
-      const res = await fetch('/api/gemini/maps', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: q,
-          plaza: mapsPlaza,
-          lat: userCoords?.lat,
-          lng: userCoords?.lng,
-        }),
+      const data = await searchLegalMapsWithGemini({
+        query: q,
+        plaza: mapsPlaza,
+        lat: userCoords?.lat,
+        lng: userCoords?.lng,
       });
-      const data = (await res.json()) as MapsResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || 'No fue posible consultar Google Maps.');
-      }
       setMapsResult({
         text: data.text,
         places: data.places ?? [],
@@ -209,44 +232,44 @@ export const LegalAIConsultant: React.FC = () => {
         <div
           role="tablist"
           aria-label="Herramientas de orientación IA"
-          className="inline-flex p-1 rounded-lg bg-slate-100 border border-slate-200 self-start sm:self-auto"
+          className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-lg bg-slate-100 border border-slate-200"
         >
           <button
             type="button"
             role="tab"
             aria-selected={subTab === 'chat'}
             onClick={() => setSubTab('chat')}
-            className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
               subTab === 'chat'
                 ? 'bg-[#0F172A] text-white'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-            Consultor Legal (Chat)
+            <MessageSquare className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Consultor Legal</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={subTab === 'maps'}
             onClick={() => setSubTab('maps')}
-            className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
               subTab === 'maps'
                 ? 'bg-[#0F172A] text-white'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-            Sedes y Tribunales (Maps)
+            <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Sedes y Maps</span>
           </button>
         </div>
       </div>
 
       {subTab === 'chat' ? (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
-          {/* Barra superior de configuración de búsqueda */}
-          <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-4 text-xs">
+          {/* Barra superior de configuración de búsqueda y tamaño de letra */}
+          <div className="px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
               <label className="inline-flex items-center gap-2 text-slate-700 font-medium cursor-pointer">
                 <input
                   type="checkbox"
@@ -275,66 +298,131 @@ export const LegalAIConsultant: React.FC = () => {
               </label>
             </div>
 
-            {messages.length > 1 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMessages([WELCOME_MESSAGE]);
-                  setChatError(null);
-                }}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900"
+            <div className="flex items-center gap-2.5 ml-auto">
+              {/* Control compacto de tamaño de letra (A- / A / A+) */}
+              <div
+                role="group"
+                aria-label="Tamaño de letra de las respuestas"
+                data-testid="chat-font-size-controls"
+                className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5"
               >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                Limpiar hilo
-              </button>
-            )}
+                {CHAT_FONT_SIZE_OPTIONS.map((opt) => {
+                  const isActive = fontSize === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => handleFontSizeChange(opt.key)}
+                      aria-pressed={isActive}
+                      aria-label={`Tamaño de letra ${opt.description}`}
+                      title={opt.description}
+                      data-testid={`font-size-${opt.key}`}
+                      className={`min-h-[30px] min-w-[32px] px-2 rounded-md text-xs font-semibold transition-colors ${
+                        isActive
+                          ? 'bg-[#0F172A] text-white'
+                          : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMessages([WELCOME_MESSAGE]);
+                    setChatError(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 min-h-[32px] px-2.5 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors whitespace-nowrap"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Limpiar hilo</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Hilo desplazable de conversación */}
           <div
             data-testid="chat-thread"
-            className="p-5 sm:p-6 space-y-5 min-h-[340px] max-h-[460px] overflow-y-auto bg-white"
+            className="p-4 sm:p-6 space-y-5 min-h-[360px] max-h-[540px] overflow-y-auto bg-slate-50/50"
           >
             {messages.map((msg) => (
               <div
                 key={msg.id}
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
-                <div
-                  className={`max-w-[88%] sm:max-w-[78%] rounded-xl px-4 py-3.5 text-sm leading-relaxed ${
-                    msg.role === 'user'
-                      ? 'bg-[#0F172A] text-white'
-                      : 'bg-slate-50 border border-slate-200 text-slate-800'
-                  }`}
-                >
-                  <p className="text-[11px] font-medium mb-1 opacity-70">
-                    {msg.role === 'user' ? 'Tu consulta' : 'Orientación Jurídica · LG Consultoría Jurídica & Administrativa'}
-                  </p>
-                  <div className="whitespace-pre-line">{msg.text}</div>
-
-                  {msg.sources && msg.sources.length > 0 && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-200 space-y-1">
-                      <p className="text-[11px] font-medium text-slate-500">
-                        Fuentes verificadas (Google Search):
+                {msg.role === 'user' ? (
+                  <div
+                    className={`max-w-[90%] sm:max-w-[78%] rounded-xl px-4 py-3.5 bg-[#0F172A] text-white shadow-xs ${activeFontOption.bodyClass}`}
+                  >
+                    <p className="text-[11px] font-medium mb-1.5 text-slate-300">
+                      Tu consulta
+                    </p>
+                    <div className="whitespace-pre-line">{msg.text}</div>
+                  </div>
+                ) : (
+                  <article
+                    data-testid="advisor-message-bubble"
+                    className="w-full sm:max-w-[88%] rounded-xl rounded-l-md bg-white border border-slate-200 border-l-4 border-l-[#C5A059] px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+                      <p className="text-[11px] font-semibold tracking-wide text-[#9A7A3A]">
+                        Dictamen Preliminar · LG Consultoría Jurídica &amp; Administrativa
                       </p>
-                      <ul className="space-y-1">
-                        {msg.sources.slice(0, 4).map((src) => (
-                          <li key={src.uri}>
-                            <a
-                              href={src.uri}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs text-[#0F172A] underline decoration-[#C5A059] hover:text-[#9A7A3A]"
-                            >
-                              <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
-                              <span className="truncate max-w-xs sm:max-w-md">{src.title}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
-                  )}
-                </div>
+
+                    <LegalMarkdown content={msg.text} fontSize={fontSize} />
+
+                    {msg.sources && msg.sources.length > 0 && (
+                      <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
+                        <p className="text-[11px] font-semibold text-slate-500">
+                          Fuentes verificadas (Google Search):
+                        </p>
+                        <ul className="space-y-1">
+                          {msg.sources.slice(0, 4).map((src) => (
+                            <li key={src.uri}>
+                              <a
+                                href={src.uri}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs text-[#0F172A] underline decoration-[#C5A059] hover:text-[#9A7A3A]"
+                              >
+                                <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                <span className="truncate max-w-xs sm:max-w-md">{src.title}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Pie discreto con botón Copiar respuesta */}
+                    <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyAdvisorMessage(msg)}
+                        aria-label="Copiar respuesta del asesor"
+                        className="inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50/70 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-[#0F172A] transition-colors"
+                      >
+                        {copiedMsgId === msg.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                            <span className="text-emerald-700">Copiado</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 text-[#9A7A3A]" aria-hidden="true" />
+                            <span>Copiar respuesta</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </article>
+                )}
               </div>
             ))}
 
@@ -519,13 +607,11 @@ export const LegalAIConsultant: React.FC = () => {
 
           {mapsResult && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
-              <div className="lg:col-span-7 rounded-lg border border-slate-200 bg-slate-50/70 p-5 space-y-2">
-                <p className="text-xs font-semibold text-slate-900">
+              <div className="lg:col-span-7 rounded-lg border border-slate-200 border-l-4 border-l-[#C5A059] bg-white p-5 space-y-3">
+                <p className="text-xs font-semibold text-[#9A7A3A]">
                   Información de sedes en {mapsResult.plaza}
                 </p>
-                <div className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
-                  {mapsResult.text}
-                </div>
+                <LegalMarkdown content={mapsResult.text} fontSize={fontSize} />
               </div>
 
               <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-white p-5 space-y-3">

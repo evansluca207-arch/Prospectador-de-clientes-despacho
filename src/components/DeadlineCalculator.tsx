@@ -20,6 +20,7 @@ import {
   getActsForAuthority,
   getTodayISODate,
 } from '../utils/legalCalendar';
+import { runLegalSearchWithGemini } from '../services/geminiClient';
 
 interface SearchGroundingResult {
   text: string;
@@ -85,17 +86,9 @@ export const DeadlineCalculator: React.FC = () => {
     setGroundingLoading(true);
     setGroundingError(null);
     try {
-      const res = await fetch('/api/gemini/legal-search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: `Días inhábiles oficiales vigentes 2026 RMF SAT TFJA y plazo legal para ${calculation.act.name} ante ${calculation.authority.name} (${calculation.act.legalBasis})`,
-        }),
+      const data = await runLegalSearchWithGemini({
+        query: `Días inhábiles oficiales vigentes 2026 RMF SAT TFJA y plazo legal para ${calculation.act.name} ante ${calculation.authority.name} (${calculation.act.legalBasis})`,
       });
-      const data = (await res.json()) as SearchGroundingResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || 'No se pudo consultar Google Search.');
-      }
       setGroundingResult({ text: data.text, sources: data.sources ?? [] });
     } catch (err) {
       setGroundingError(
