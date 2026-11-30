@@ -4,7 +4,6 @@ from pathlib import Path
 from datetime import datetime
 
 from mod_sat_listas import obtener_datos_sat
-from mod_denue_inegi import obtener_prospectos_denue
 from mod_estrados import monitorear_estrados
 from mod_dof_periodicos import obtener_avisos_dof_periodicos
 
@@ -33,10 +32,10 @@ def normalizar_etapa_impugnable(prospecto: dict) -> dict:
         )
     elif fuente == "Art. 69 Exigible":
         prospecto["impugnable"] = False
-        prospecto["etapa_procesal"] = "En cobro / Revisar notificación PAE"
-    elif fuente == "DENUE Preventivo":
-        prospecto["impugnable"] = False
-        prospecto["etapa_procesal"] = "Preventivo · Auditoría / Blindaje"
+        prospecto.setdefault(
+            "etapa_procesal",
+            "Crédito reciente · Revisar notificación / PAE",
+        )
     else:
         prospecto["impugnable"] = bool(prospecto.get("impugnable", False))
         prospecto.setdefault("etapa_procesal", "Revisión preliminar")
@@ -64,7 +63,6 @@ def main():
     prospectos_totales.extend(monitorear_estrados())
     prospectos_totales.extend(obtener_avisos_dof_periodicos())
     prospectos_totales.extend(obtener_datos_sat(ruta_public_data))
-    prospectos_totales.extend(obtener_prospectos_denue())
 
     # Eliminar duplicados por ID y etiquetar etapa procesal / impugnabilidad
     vistos = set()
