@@ -1,29 +1,5 @@
 [
   {
-    "id": "EST-DIR-Villahermosa-2026-11-30",
-    "empresa": "Acceso Diario: Estrados SAT (Tabasco 1) y Finanzas Tabasco",
-    "rfc": "Portal Oficial",
-    "plaza": "Villahermosa",
-    "fuente": "Estrados",
-    "urgencia": "Media",
-    "detalle": "El portal requiere validación CAPTCHA o IP mexicana. Revisa acuerdos del día en: https://www.sat.gob.mx/aplicacion/operacion/77770/consulta-las-notificaciones-por-estrados",
-    "fecha_deteccion": "2026-11-30",
-    "telefono": "",
-    "correo": ""
-  },
-  {
-    "id": "EST-DIR-Cancún-2026-11-30",
-    "empresa": "Acceso Diario: Estrados SAT (Quintana Roo 2) y SATQ",
-    "rfc": "Portal Oficial",
-    "plaza": "Cancún",
-    "fuente": "Estrados",
-    "urgencia": "Media",
-    "detalle": "El portal requiere validación CAPTCHA o IP mexicana. Revisa acuerdos del día en: https://www.satq.qroo.gob.mx/",
-    "fecha_deteccion": "2026-11-30",
-    "telefono": "",
-    "correo": ""
-  },
-  {
     "id": "69B-CRT121003FZ3-3909",
     "empresa": "CONSTRUCCIONES Y REMODELACIONES TAMAYA S.A. DE C.V.",
     "rfc": "CRT121003FZ3",
@@ -33,7 +9,9 @@
     "detalle": "PRESUNTO EFOS (15 días hábiles). Oficio: 500-05-2020-3239 de fecha 9 de enero de 2020 | Pub. SAT: 09/01/2020 | DOF: 27/01/2020",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)"
   },
   {
     "id": "69B-CSJ140811PI7-4053",
@@ -45,7 +23,9 @@
     "detalle": "PRESUNTO EFOS (15 días hábiles). Oficio: 500-05-2018-8182 de fecha 23 de marzo de 2018 | Pub. SAT: 01/04/2018 | DOF: 18/05/2018",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)"
   },
   {
     "id": "69B-MGS140520TH3-9102",
@@ -57,7 +37,9 @@
     "detalle": "PRESUNTO EFOS (15 días hábiles). Oficio: 500-05-2020-13676 de fecha 17 de junio de 2020 | Pub. SAT: 17/06/2020 | DOF: 29/06/2020",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)"
   },
   {
     "id": "69B-PGO240716NZ4-10553",
@@ -69,7 +51,9 @@
     "detalle": "PRESUNTO EFOS (15 días hábiles). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: nan",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)"
   },
   {
     "id": "69B-TIS220524CJ3-13246",
@@ -81,7 +65,65 @@
     "detalle": "PRESUNTO EFOS (15 días hábiles). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: nan | Dir: DOÑA FIDENCIA, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931763915",
-    "correo": "FOTOMAXX3ADM@HOTMAIL.COM"
+    "correo": "FOTOMAXX3ADM@HOTMAIL.COM",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)"
+  },
+  {
+    "id": "EST-DIR-Villahermosa-2026-11-30",
+    "empresa": "Revisión Diaria: Estrados SAT (Tabasco 1)",
+    "rfc": "Portal Oficial",
+    "plaza": "Villahermosa",
+    "fuente": "Estrados",
+    "urgencia": "Media",
+    "impugnable": true,
+    "etapa_procesal": "Verificación manual de estrados (IP México)",
+    "detalle": "El portal bloqueó IP extranjera o requiere revisión directa. Abrir portal oficial: https://www.sat.gob.mx/aplicacion/operacion/77770/consulta-las-notificaciones-por-estrados",
+    "fecha_deteccion": "2026-11-30",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "EST-DIR-Cancún-2026-11-30",
+    "empresa": "Revisión Diaria: Estrados SATQ (Quintana Roo)",
+    "rfc": "Portal Oficial",
+    "plaza": "Cancún",
+    "fuente": "Estrados",
+    "urgencia": "Media",
+    "impugnable": true,
+    "etapa_procesal": "Verificación manual de estrados (IP México)",
+    "detalle": "El portal bloqueó IP extranjera o requiere revisión directa. Abrir portal oficial: https://www.satq.qroo.gob.mx/",
+    "fecha_deteccion": "2026-11-30",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "PO-DIR-Vil-2026-11-30",
+    "empresa": "Edición Reciente: Periódico Oficial de Tabasco",
+    "rfc": "Consulta Estatal",
+    "plaza": "Villahermosa",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Media",
+    "impugnable": true,
+    "etapa_procesal": "Monitoreo diario de edictos estatales",
+    "detalle": "Sin avisos fiscales en portada HTML hoy (edictos suelen venir dentro del PDF del suplemento). Revisar en: https://tabasco.gob.mx/PeriodicoOficial",
+    "fecha_deteccion": "2026-11-30",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "PO-DIR-Can-2026-11-30",
+    "empresa": "Edición Reciente: Periódico Oficial de Quintana Roo",
+    "rfc": "Consulta Estatal",
+    "plaza": "Cancún",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Media",
+    "impugnable": true,
+    "etapa_procesal": "Monitoreo diario de edictos estatales",
+    "detalle": "Sin avisos fiscales en portada HTML hoy (edictos suelen venir dentro del PDF del suplemento). Revisar en: http://po.segob.qroo.gob.mx/sitiopo/MicroPO.php",
+    "fecha_deteccion": "2026-11-30",
+    "telefono": "",
+    "correo": ""
   },
   {
     "id": "ART69-GEE070426NF8-79",
@@ -93,7 +135,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2015. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-SIQ041119TT7-85",
@@ -105,7 +149,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 16/01/2015. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-LRH0910263Y5-101",
@@ -117,7 +163,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 16/03/2015. Riesgo de PAE/embargo | Dir: NINGUNO, ZONA HOTELERA TULUM, TULUM,Tulum,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CINTIA.ESTRADA@NOMADETULUM.COM"
+    "correo": "CINTIA.ESTRADA@NOMADETULUM.COM",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-RHA091130MT1-109",
@@ -129,7 +177,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 16/04/2015. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-MASC7108064P4-166",
@@ -141,7 +191,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/06/2016. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-ABB010202RV4-209",
@@ -153,7 +205,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/06/2017. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-SKE040210R41-258",
@@ -165,7 +219,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 16/09/2017. Riesgo de PAE/embargo | Dir: PLAYA CHICA ORIENTE, 29, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9981122384",
-    "correo": "CONTABILIDAD-SUHSHIKE@HOTMAIL.COM"
+    "correo": "CONTABILIDAD-SUHSHIKE@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-LCA090707FS0-315",
@@ -177,7 +233,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/06/2018. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-OOFJ700325PY4-323",
@@ -189,7 +247,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2018. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-CPI041206FK3-346",
@@ -201,7 +261,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2018. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-CALR410814PS9-354",
@@ -213,7 +275,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/11/2018. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-RCA1506041B2-367",
@@ -225,7 +289,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 16/11/2018. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-PBM090625HE2-422",
@@ -237,7 +303,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2019. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-LME090706RH4-448",
@@ -249,7 +317,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2019. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-EVS040114119-478",
@@ -261,7 +331,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2020. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-CMA1310039MA-504",
@@ -273,7 +345,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/04/2020. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-PIQ070927U80-530",
@@ -285,7 +359,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2020. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-AEML670114DU2-534",
@@ -297,7 +373,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2020. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-GAGJ740722RH1-558",
@@ -309,7 +387,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 18/01/2021. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-TPR110425SJ3-582",
@@ -321,7 +401,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 18/01/2021. Riesgo de PAE/embargo | Dir: TULIPAN CUNDUACAN, POBLADO CARLOS ROVIROSA TULIPAN, CARLOS ROVIROSA (TULIPÁN),Cunduacán,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9331542673",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-VICA851028LA3-585",
@@ -333,7 +415,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 18/01/2021. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-PPV1302089E9-616",
@@ -345,7 +429,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/04/2021. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-HEFM650929175-656",
@@ -357,7 +443,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2021. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-HEX140930E94-773",
@@ -369,7 +457,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2022. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-LOVA761107AG4-784",
@@ -381,7 +471,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2022. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-OSI160309L41-794",
@@ -393,7 +485,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2022. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-OCY000519HP4-845",
@@ -405,7 +499,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/04/2022. Riesgo de PAE/embargo | Dir: CAMPO CACTUS, CARRIZAL, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "OCYMA_333@HOTMAIL.COM"
+    "correo": "OCYMA_333@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-ARM120413Q35-859",
@@ -417,7 +513,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2022. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-AUCR430830SR8-861",
@@ -429,7 +527,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2022. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-MAGC860509H4A-922",
@@ -441,7 +541,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2022. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-PRC100408BT7-954",
@@ -453,7 +555,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2022. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-VARR740516KU8-1097",
@@ -465,7 +569,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2023. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-VLO100222VA6-1099",
@@ -477,7 +583,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2023. Riesgo de PAE/embargo | Dir: LIBRAMIENTO A DOS BOCAS, EL LIMON, PARAÍSO,Paraíso,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-ROBJ581103LC3-1108",
@@ -489,7 +597,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2023. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-ICE110201CW7-1128",
@@ -501,7 +611,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2023. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-MRC1610146V2-1135",
@@ -513,7 +625,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2023. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-SDH120803PX2-1144",
@@ -525,7 +639,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/01/2023. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-PAS980129J56-1210",
@@ -537,7 +653,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/02/2018. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-DWM160513U88-1298",
@@ -549,7 +667,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 28/04/2023. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "ART69-GEHG6605052A1-1316",
@@ -561,7 +681,9 @@
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 28/04/2023. Riesgo de PAE/embargo",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "En cobro / Revisar notificación PAE"
   },
   {
     "id": "DENUE-6151005",
@@ -573,7 +695,9 @@
     "detalle": "Giro: Edificación de vivienda unifamiliar | Personal: 11 a 30 personas | Dir: VILLAHERMOSA LA ISLA, MIGUEL HIDALGO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9933082493",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-4000773",
@@ -585,7 +709,9 @@
     "detalle": "Giro: Comercio al por menor de artículos usados | Personal: 0 a 5 personas | Dir: CONSTRUCTORES, GAVIOTAS SUR, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931988418",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-11843235",
@@ -597,7 +723,9 @@
     "detalle": "Giro: Edificación de inmuebles comerciales y de servicios, y otras edificaciones no residenciales, excepto la supervisión | Personal: 11 a 30 personas | Dir: NINGUNO, AMATITÁN, JALPA DE MÉNDEZ,Jalpa de Méndez,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9331687029",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3961276",
@@ -609,7 +737,9 @@
     "detalle": "Giro: Comercio al por mayor de cemento, tabique y grava | Personal: 0 a 5 personas | Dir: MARIANO MATAMOROS, ESTACIÓN CHONTALPA, CHONTALPA (ESTACIÓN CHONTALPA),Huimanguillo,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9173710056",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-12302991",
@@ -621,7 +751,9 @@
     "detalle": "Giro: Construcción de sistemas de distribución de petróleo y gas | Personal: 51 a 100 personas | Dir: PASEO COMALCALCO, PRADOS DE VILLAHERMOSA, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931676539",
-    "correo": "CONTACTO@CCLIBRA.COM"
+    "correo": "CONTACTO@CCLIBRA.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3991622",
@@ -633,7 +765,9 @@
     "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 6 a 10 personas | Dir: NINGUNO, MELCHOR OCAMPO, MELCHOR OCAMPO,Cárdenas,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "BENOSACV@GMAIL.COM"
+    "correo": "BENOSACV@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-11402873",
@@ -645,7 +779,9 @@
     "detalle": "Giro: Edificación de vivienda unifamiliar | Personal: 11 a 30 personas | Dir: JOSE MARIA MORELOS Y PAVON, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931565433",
-    "correo": "DG@CCPERSE.COM.MX"
+    "correo": "DG@CCPERSE.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6165889",
@@ -657,7 +793,9 @@
     "detalle": "Giro: Construcción de carreteras, puentes y similares | Personal: 0 a 5 personas | Dir: PERIFÉRICO, EL BAJIO 1RA SECCION, CÁRDENAS,Cárdenas,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931082882",
-    "correo": "CCT020319HR4@GMAIL.COM"
+    "correo": "CCT020319HR4@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6150916",
@@ -669,7 +807,9 @@
     "detalle": "Giro: Edificación de vivienda unifamiliar | Personal: 0 a 5 personas | Dir: MALECON CARLOS ALBERTO MADRAZO, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "FRANCISCO_PUCE@CSSA.COM.MX"
+    "correo": "FRANCISCO_PUCE@CSSA.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3990271",
@@ -681,7 +821,9 @@
     "detalle": "Giro: Construcción de plantas de refinería y petroquímica | Personal: 101 a 250 personas | Dir: REVOLUCIÓN, LA CURVA, LA CURVA,Macuspana,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9933422492",
-    "correo": "SAECONTADOREYSASOCIADOS@HOTMAIL.COM"
+    "correo": "SAECONTADOREYSASOCIADOS@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9327974",
@@ -693,7 +835,9 @@
     "detalle": "Giro: Edificación de vivienda unifamiliar | Personal: 6 a 10 personas | Dir: ADOLFO LÓPEZ MATEOS, SAN FRANCISCO, COMALCALCO,Comalcalco,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9331189579",
-    "correo": "SOLUCIONA_ARQUITECTURA@HOTMAIL.COM"
+    "correo": "SOLUCIONA_ARQUITECTURA@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6151019",
@@ -705,7 +849,9 @@
     "detalle": "Giro: Edificación de vivienda multifamiliar | Personal: 11 a 30 personas | Dir: MIGUEL HIDALGO Y COSTILLA, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONSTRUCTORA103FACTURACION@GMAIL.COM"
+    "correo": "CONSTRUCTORA103FACTURACION@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6703355",
@@ -717,7 +863,9 @@
     "detalle": "Giro: Construcción de sistemas de distribución de petróleo y gas | Personal: 251 y más personas | Dir: EMILIO CARRANZA, ATASTA DE SERRA, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9935745246",
-    "correo": "CONTABILIDAD1@AEME.MX"
+    "correo": "CONTABILIDAD1@AEME.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6515114",
@@ -729,7 +877,9 @@
     "detalle": "Giro: Fabricación de petroquímicos básicos del gas natural y del petróleo refinado | Personal: 251 y más personas | Dir: 1, PETROQUÍMICA, PEMEX (CIUDAD PEMEX),Macuspana,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9933103500",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6515113",
@@ -741,7 +891,9 @@
     "detalle": "Giro: Fabricación de petroquímicos básicos del gas natural y del petróleo refinado | Personal: 251 y más personas | Dir: LICENCIADO BENITO JUÁREZ GARCÍA, CENTRO, LA VENTA,Huimanguillo,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "8002289660",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6515112",
@@ -753,7 +905,9 @@
     "detalle": "Giro: Fabricación de petroquímicos básicos del gas natural y del petróleo refinado | Personal: 251 y más personas | Dir: NINGUNO, LUIS GIL PEREZ, EL COROZAL,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9933103500",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6150823",
@@ -765,7 +919,9 @@
     "detalle": "Giro: Supervisión de construcción de obras para petróleo y gas | Personal: 31 a 50 personas | Dir: PRINCIPAL, LA CURVA, LA CURVA,Macuspana,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9933006271",
-    "correo": "MARCOACONTA@GMAIL.COM"
+    "correo": "MARCOACONTA@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6399456",
@@ -777,7 +933,9 @@
     "detalle": "Giro: Comercio al por menor de ropa, excepto de bebé y lencería | Personal: 31 a 50 personas | Dir: BENITO JUÁREZ GARCÍA SUR, CENTRO, COMALCALCO,Comalcalco,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@AGARCIA.MX"
+    "correo": "CONTACTO@AGARCIA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6401330",
@@ -789,7 +947,9 @@
     "detalle": "Giro: Comercio al por menor de ropa, excepto de bebé y lencería | Personal: 51 a 100 personas | Dir: MOCTEZUMA, CENTRO, CÁRDENAS,Cárdenas,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@AGARCIA.MX"
+    "correo": "CONTACTO@AGARCIA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6866043",
@@ -801,7 +961,9 @@
     "detalle": "Giro: Comercio al por menor de ropa, excepto de bebé y lencería | Personal: 51 a 100 personas | Dir: JUAREZ, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@AGARCIA.MX"
+    "correo": "CONTACTO@AGARCIA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6320017",
@@ -813,7 +975,9 @@
     "detalle": "Giro: Comercio al por menor de ropa, excepto de bebé y lencería | Personal: 31 a 50 personas | Dir: BENITO JUÁREZ, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@AGARCIA.MX"
+    "correo": "CONTACTO@AGARCIA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6401291",
@@ -825,7 +989,9 @@
     "detalle": "Giro: Comercio al por menor de ropa, excepto de bebé y lencería | Personal: 11 a 30 personas | Dir: BENITO JUÁREZ, CENTRO DELEGACIÓN DOS, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@AGARCIA.MX"
+    "correo": "CONTACTO@AGARCIA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-12326130",
@@ -837,7 +1003,9 @@
     "detalle": "Giro: Comercio al por menor de ropa, excepto de bebé y lencería | Personal: 31 a 50 personas | Dir: CTO INTERIOR CARLOS PELLICER, JOSE MARIA PINO SUAREZ, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@AGARCIA.MX"
+    "correo": "CONTACTO@AGARCIA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9401414",
@@ -849,7 +1017,9 @@
     "detalle": "Giro: Comercio al por menor de motocicletas | Personal: 6 a 10 personas | Dir: MIGUEL HIDALGO Y COSTILLA, CENTRO, HUIMANGUILLO,Huimanguillo,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@ELEKTRA.MX"
+    "correo": "CONTACTO@ELEKTRA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6401402",
@@ -861,7 +1031,9 @@
     "detalle": "Giro: Comercio al por mayor de leche y otros productos lácteos | Personal: 51 a 100 personas | Dir: JOSEFA ORTIZ DE DOMINGUEZ, LAZARO CARDENAS, CÁRDENAS,Cárdenas,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "IDELFONSO.MORALES@GRUPOLALA.COM"
+    "correo": "IDELFONSO.MORALES@GRUPOLALA.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6401394",
@@ -873,7 +1045,9 @@
     "detalle": "Giro: Comercio al por mayor de leche y otros productos lácteos | Personal: 101 a 250 personas | Dir: DAVID GUSTAVO GUTIERREZ RUIZ, MIGUEL HIDALGO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "HECTOR.CASTRORODRIGUEZ@GRUPOLALA.COM"
+    "correo": "HECTOR.CASTRORODRIGUEZ@GRUPOLALA.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6401401",
@@ -885,7 +1059,9 @@
     "detalle": "Giro: Comercio al por mayor de leche y otros productos lácteos | Personal: 51 a 100 personas | Dir: CHIAPAS A VILLAHERMOSA, EL PIEDRAL, EMILIANO ZAPATA,Emiliano Zapata,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "OSCAR.SALAZAR@GRUPOLALA.COM"
+    "correo": "OSCAR.SALAZAR@GRUPOLALA.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9407484",
@@ -897,7 +1073,9 @@
     "detalle": "Giro: Comercio al por menor de motocicletas | Personal: 0 a 5 personas | Dir: CORONEL GREGORIO MÉNDEZ MAGAÑA, ATASTA DE SERRA, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@ELEKTRA.MX"
+    "correo": "CONTACTO@ELEKTRA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9465461",
@@ -909,7 +1087,9 @@
     "detalle": "Giro: Comercio al por menor de motocicletas | Personal: 6 a 10 personas | Dir: PERIFÉRICO, CENTRO, CUNDUACÁN,Cunduacán,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTO@ELEKTRA.MX"
+    "correo": "CONTACTO@ELEKTRA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6866787",
@@ -921,7 +1101,9 @@
     "detalle": "Giro: Comercio al por menor de motocicletas | Personal: 11 a 30 personas | Dir: FRANCISCO I MADERO, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTACTA@ELEKTRA.MX"
+    "correo": "CONTACTA@ELEKTRA.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-8541597",
@@ -933,7 +1115,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 11 a 30 personas | Dir: PASEO LA CHOCA, TABASCO 2000, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "5553266700",
-    "correo": "PATRICIA.GUERRERO@POSADAS.COM"
+    "correo": "PATRICIA.GUERRERO@POSADAS.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6702897",
@@ -945,7 +1129,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 11 a 30 personas | Dir: VENUSTIANO CARRANZA, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "5553266700",
-    "correo": "PATRICIA.GUERRERO@POSADAS.COM"
+    "correo": "PATRICIA.GUERRERO@POSADAS.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6399455",
@@ -957,7 +1143,9 @@
     "detalle": "Giro: Servicios de revelado e impresión de fotografías | Personal: 0 a 5 personas | Dir: IGNACIO ALDAMA, CENTRO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "INISHIMURA@FUJIFILM.COM.MX"
+    "correo": "INISHIMURA@FUJIFILM.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-12284895",
@@ -969,7 +1157,9 @@
     "detalle": "Giro: Otros servicios de telecomunicaciones | Personal: 6 a 10 personas | Dir: LÍMBANO BLANDÍN, CENTRO, MACUSPANA,Macuspana,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931470910",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-10846772",
@@ -981,7 +1171,9 @@
     "detalle": "Giro: Operadores de servicios de telecomunicaciones inalámbricas | Personal: 0 a 5 personas | Dir: ABRAHAM BANDALA, TAMULTE DE LAS SABANAS, TAMULTÉ DE LAS SABANAS,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931783044",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-10091050",
@@ -993,7 +1185,9 @@
     "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 11 a 30 personas | Dir: CARLOS GREENE, ATASTA, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9931462933",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-11735736",
@@ -1005,7 +1199,9 @@
     "detalle": "Giro: Comercio al por menor de gasolina y diésel | Personal: 6 a 10 personas | Dir: 27 DE FEBRERO, TOMÁS GARRIDO CANABAL (SAN JOSÉ), JALPA DE MÉNDEZ,Jalpa de Méndez,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ATENCIONACLIENTES@HIDROSINA.COM.MX"
+    "correo": "ATENCIONACLIENTES@HIDROSINA.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-11836353",
@@ -1017,7 +1213,9 @@
     "detalle": "Giro: Comercio al por menor de gasolina y diésel | Personal: 6 a 10 personas | Dir: MANUEL A. ROMERO ZURITA, LA CEIBA, PARAÍSO,Paraíso,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ATENCIONACLIENTES@HIDROSINA.COM.MX"
+    "correo": "ATENCIONACLIENTES@HIDROSINA.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6399297",
@@ -1029,7 +1227,9 @@
     "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 31 a 50 personas | Dir: ADOLFO RUÍZ CORTINES, LINDAVISTA, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ATENCIONVIPS@ALSEA.COM.MX"
+    "correo": "ATENCIONVIPS@ALSEA.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6401168",
@@ -1041,7 +1241,9 @@
     "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 31 a 50 personas | Dir: QUINTÍN ARAUZ CARRILLO, PRIMERO DE MAYO, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ATENCIONVIPS@ALSEA.COM.MX"
+    "correo": "ATENCIONVIPS@ALSEA.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6401014",
@@ -1053,7 +1255,9 @@
     "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 31 a 50 personas | Dir: UNIVERSIDAD, CASA BLANCA PRIMERA SECC, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ATENCIONVIPS@ALSEA.COM.MX"
+    "correo": "ATENCIONVIPS@ALSEA.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6400173",
@@ -1065,7 +1269,9 @@
     "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 31 a 50 personas | Dir: CARLOS PELLICER CÁMARA, GUAYABAL, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ATENCIONVIPS@ALSEA.COM.MX"
+    "correo": "ATENCIONVIPS@ALSEA.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3988099",
@@ -1077,7 +1283,9 @@
     "detalle": "Giro: Servicios de revelado e impresión de fotografías | Personal: 0 a 5 personas | Dir: BENITO JUÁREZ GARCÍA, CENTRO, COMALCALCO,Comalcalco,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "INISHIMURA@FUJIFILM.COM.MX"
+    "correo": "INISHIMURA@FUJIFILM.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3978557",
@@ -1089,7 +1297,9 @@
     "detalle": "Giro: Servicios de protección y custodia mediante el monitoreo de sistemas de seguridad | Personal: 11 a 30 personas | Dir: MANUEL MESTRE, NUEVA VILLA HERMOSA, VILLAHERMOSA,Centro,TABASCO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "LAVILA@911ALARMAS.COM"
+    "correo": "LAVILA@911ALARMAS.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6452117",
@@ -1101,7 +1311,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 0 a 5 personas | Dir: 25 NORTE, CENTRO, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9848773060",
-    "correo": "SANDRA.ANTONIO@POSADAS.COM"
+    "correo": "SANDRA.ANTONIO@POSADAS.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6384867",
@@ -1113,7 +1325,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 31 a 50 personas | Dir: TULÚM, 13, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "5553266700",
-    "correo": "PATRICIA.GUERRERO@POSADAS.COM"
+    "correo": "PATRICIA.GUERRERO@POSADAS.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9409874",
@@ -1125,7 +1339,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 51 a 100 personas | Dir: 5 SUR, EJIDAL, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9842064199",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-11365666",
@@ -1137,7 +1353,9 @@
     "detalle": "Giro: Comercio al por menor de ropa, excepto de bebé y lencería | Personal: 6 a 10 personas | Dir: NINGUNO, HARLD ROCK, HARD ROCK [HOTEL],Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9992235399",
-    "correo": "HARDLROCKHEAVEN.PIER.27@HOTELSHOP.COM"
+    "correo": "HARDLROCKHEAVEN.PIER.27@HOTELSHOP.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-12320838",
@@ -1149,7 +1367,9 @@
     "detalle": "Giro: Comercio al por menor en minisupers | Personal: 11 a 30 personas | Dir: PASEO DE LOS PARQUE REGION 021, CIUDAD MAYAKOBA, MAYACOBA [HOTEL],Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "PRIVACIDAD-DATOS@ICONN.COM.MX"
+    "correo": "PRIVACIDAD-DATOS@ICONN.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-11535187",
@@ -1161,7 +1381,9 @@
     "detalle": "Giro: Comercio al por menor de cristalería, loza y utensilios de cocina | Personal: 31 a 50 personas | Dir: CANCUN A TULUM, PARQUE LOGISTICO DE QUINTANA ROO, PARQUE LOGÍSTICO QUINTANA ROO,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ADMINITRACION@ABASTOHOTEL.COM.MX"
+    "correo": "ADMINITRACION@ABASTOHOTEL.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9445510",
@@ -1173,7 +1395,9 @@
     "detalle": "Giro: Hoteles sin otros servicios integrados | Personal: 0 a 5 personas | Dir: PRIVADA 16 NORTE, CENTRO, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "RESERVATIONS@ACANTOPLAYADELCARMEN.COM"
+    "correo": "RESERVATIONS@ACANTOPLAYADELCARMEN.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6383585",
@@ -1185,7 +1409,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 51 a 100 personas | Dir: AVENIDA NADER, 2, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "FINANZAS@GPHOTELES.COM"
+    "correo": "FINANZAS@GPHOTELES.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6383877",
@@ -1197,7 +1423,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 31 a 50 personas | Dir: YAXCHILÁN, 22, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "FINANZAS@GPHOTELES.COM"
+    "correo": "FINANZAS@GPHOTELES.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6699166",
@@ -1209,7 +1437,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 0 a 5 personas | Dir: NINGUNO, ZONA HOTELERA, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ECASTANEDA@ROYALRESORTS.COM"
+    "correo": "ECASTANEDA@ROYALRESORTS.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9421441",
@@ -1221,7 +1451,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 0 a 5 personas | Dir: 40 NORTE, 10 DE ABRIL, COZUMEL,Cozumel,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "ORBECOZUMEL@HOTMAIL.COM"
+    "correo": "ORBECOZUMEL@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9278469",
@@ -1233,7 +1465,9 @@
     "detalle": "Giro: Hoteles con otros servicios integrados | Personal: 51 a 100 personas | Dir: NINGUNO, ZONA HOTELERA, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOROZCO@CAMINOREAL.COM"
+    "correo": "DOROZCO@CAMINOREAL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9835191",
@@ -1245,7 +1479,9 @@
     "detalle": "Giro: Servicios de consultoría en administración | Personal: 0 a 5 personas | Dir: TULUM, 15A, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "AB.INMOBILIARIA@GMAIL.COM"
+    "correo": "AB.INMOBILIARIA@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-10261472",
@@ -1257,7 +1493,9 @@
     "detalle": "Giro: Otros servicios relacionados con los servicios inmobiliarios | Personal: 0 a 5 personas | Dir: 16 PONIENTE, 92, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9988886691",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-11089379",
@@ -1269,7 +1507,9 @@
     "detalle": "Giro: Alquiler de maquinaria y equipo para construcción, minería y actividades forestales | Personal: 0 a 5 personas | Dir: CONSTITUYENTES, EL PEDREGAL, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9841866386",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-8367358",
@@ -1281,7 +1521,9 @@
     "detalle": "Giro: Servicios de administración de bienes raíces | Personal: 0 a 5 personas | Dir: COBA, 35, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "PLAZAHOLLYWOOD@HOTMAIL.COM"
+    "correo": "PLAZAHOLLYWOOD@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-8828219",
@@ -1293,7 +1535,9 @@
     "detalle": "Giro: Otros servicios relacionados con los servicios inmobiliarios | Personal: 0 a 5 personas | Dir: TULUM, 4, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9983104342",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-7905251",
@@ -1305,7 +1549,9 @@
     "detalle": "Giro: Servicios de administración de bienes raíces | Personal: 0 a 5 personas | Dir: SAYIL, 4, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9988480605",
-    "correo": "INFO@CERIO.MX"
+    "correo": "INFO@CERIO.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-8618706",
@@ -1317,7 +1563,9 @@
     "detalle": "Giro: Alquiler sin intermediación de oficinas y locales comerciales | Personal: 0 a 5 personas | Dir: 41 SUR, EJIDAL, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "PLAZA.RIVIERA.CENTRE@GMAIL.COM"
+    "correo": "PLAZA.RIVIERA.CENTRE@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-7906549",
@@ -1329,7 +1577,9 @@
     "detalle": "Giro: Servicios de administración de bienes raíces | Personal: 0 a 5 personas | Dir: NINGUNO, EL TIGRILLO, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9981122157",
-    "correo": "INMOBILIARIASOBREDO@HOTMAIL.COM"
+    "correo": "INMOBILIARIASOBREDO@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-7838774",
@@ -1341,7 +1591,9 @@
     "detalle": "Giro: Inmobiliarias y corredores de bienes raíces | Personal: 6 a 10 personas | Dir: HEROES, CENTRO, CHETUMAL,Othón P. Blanco,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "AISU_SC@HOTMAIL.COM"
+    "correo": "AISU_SC@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-12302662",
@@ -1353,7 +1605,9 @@
     "detalle": "Giro: Alquiler sin intermediación de oficinas y locales comerciales | Personal: 0 a 5 personas | Dir: NINGUNO, 57, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CENTROCANAIMA@GMAIL.COM"
+    "correo": "CENTROCANAIMA@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3654567",
@@ -1365,7 +1619,9 @@
     "detalle": "Giro: Inmobiliarias y corredores de bienes raíces | Personal: 0 a 5 personas | Dir: NINGUNO, ZONA HOTELERA, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "IVANVALGAR41@GMAIL.COM"
+    "correo": "IVANVALGAR41@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3628937",
@@ -1377,19 +1633,9 @@
     "detalle": "Giro: Otros servicios relacionados con los servicios inmobiliarios | Personal: 0 a 5 personas | Dir: MAR, 4, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "APROBIRA@GMAIL.COM"
-  },
-  {
-    "id": "DENUE-3615367",
-    "empresa": "100 NATURAL",
-    "rfc": "N/A (Preventivo)",
-    "plaza": "Cancún",
-    "fuente": "DENUE Preventivo",
-    "urgencia": "Preventiva",
-    "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 31 a 50 personas | Dir: SUNYAXCHE, 25, CANCÚN,Benito Juárez,QUINTANA ROO",
-    "fecha_deteccion": "2026-11-30",
-    "telefono": "",
-    "correo": "CONTABCENTRO@HOTMAIL.COM"
+    "correo": "APROBIRA@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3619475",
@@ -1401,7 +1647,23 @@
     "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 11 a 30 personas | Dir: 5 NORTE ENTRE 10 Y 12, CENTRO, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "CONTABPLAYA@HOTMAIL.COM"
+    "correo": "CONTABPLAYA@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
+  },
+  {
+    "id": "DENUE-3615367",
+    "empresa": "100 NATURAL",
+    "rfc": "N/A (Preventivo)",
+    "plaza": "Cancún",
+    "fuente": "DENUE Preventivo",
+    "urgencia": "Preventiva",
+    "detalle": "Giro: Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida | Personal: 31 a 50 personas | Dir: SUNYAXCHE, 25, CANCÚN,Benito Juárez,QUINTANA ROO",
+    "fecha_deteccion": "2026-11-30",
+    "telefono": "",
+    "correo": "CONTABCENTRO@HOTMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9043317",
@@ -1413,7 +1675,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: COBA, SUPER MANZANA 35, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6386338",
@@ -1425,7 +1689,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: KUKULKÁN, ZONA HOTELERA, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9025809",
@@ -1437,7 +1703,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: NINGUNO, ZONA HOTELERA, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6384125",
@@ -1449,7 +1717,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: EMILIANO ZAPATA (AV BUGAMBILIAS), PARQUE LAS CASITAS, CHETUMAL,Othón P. Blanco,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3652905",
@@ -1461,7 +1731,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: NINGUNO, 60, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6232721",
@@ -1473,7 +1745,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: PROLONGACIÓN TULUM, REGION 240, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6386341",
@@ -1485,7 +1759,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: BENITO JUÁREZ, CENTRO, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6383056",
@@ -1497,7 +1773,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: PEDRO JOAQUÍN COLDWELL, CENTRO, COZUMEL,Cozumel,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-9459250",
@@ -1509,7 +1787,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: LÓPEZ PORTILLO, 102, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6386052",
@@ -1521,7 +1801,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: BAHIA DEL ESPIRITU SANTO (INSURGENTES), SAHOP, CHETUMAL,Othón P. Blanco,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6319936",
@@ -1533,7 +1815,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: LUIS ECHEVERRÍA ÁLVAREZ, ALFREDO V BONFIL, ALFREDO V. BONFIL,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6385889",
@@ -1545,7 +1829,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: PUERTO JUÁREZ PONIENTE, REGION 218, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6385890",
@@ -1557,7 +1843,9 @@
     "detalle": "Giro: Restaurantes de autoservicio | Personal: 11 a 30 personas | Dir: NINGUNO, SUPERMANZANA 504, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "DOMINOSPIZZA@ALSEA.NET"
+    "correo": "DOMINOSPIZZA@ALSEA.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3622896",
@@ -1569,7 +1857,9 @@
     "detalle": "Giro: Asociaciones, organizaciones y cámaras de productores, comerciantes y prestadores de servicios | Personal: 6 a 10 personas | Dir: 22 DE ENERO, PLUTARCO ELÍAS CALLES, CHETUMAL,Othón P. Blanco,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9838321061",
-    "correo": "CANACOCHETUMAL@YAHOO.COM"
+    "correo": "CANACOCHETUMAL@YAHOO.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3619312",
@@ -1581,7 +1871,9 @@
     "detalle": "Giro: Asociaciones, organizaciones y cámaras de productores, comerciantes y prestadores de servicios | Personal: 6 a 10 personas | Dir: NINGUNO, GONZALO GUERRERO, PLAYA DEL CARMEN,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9848733006",
-    "correo": "CANACOSERVYTURPLAYA18@GMAIL.COM"
+    "correo": "CANACOSERVYTURPLAYA18@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3664550",
@@ -1593,7 +1885,9 @@
     "detalle": "Giro: Asociaciones, organizaciones y cámaras de productores, comerciantes y prestadores de servicios | Personal: 0 a 5 personas | Dir: 20A (SUR), ANDRES QUINTANA ROO, COZUMEL,Cozumel,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9871404835",
-    "correo": "DIRECCION.GRAL@CANACOCOZUMEL.COM.MX"
+    "correo": "DIRECCION.GRAL@CANACOCOZUMEL.COM.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3622869",
@@ -1605,7 +1899,9 @@
     "detalle": "Giro: Regulación y fomento del desarrollo económico | Personal: 11 a 30 personas | Dir: CARMEN OCHOA DE MERINO, PLUTARCO ELÍAS CALLES, CHETUMAL,Othón P. Blanco,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "TURISMOCHETUMAL@GMAIL.COM"
+    "correo": "TURISMOCHETUMAL@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3642385",
@@ -1617,7 +1913,9 @@
     "detalle": "Giro: Regulación y fomento del desarrollo económico | Personal: 11 a 30 personas | Dir: 5A SUR, CENTRO, COZUMEL,Cozumel,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "TURISMO@COZUMEL.GOB.MX"
+    "correo": "TURISMO@COZUMEL.GOB.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3629284",
@@ -1629,7 +1927,9 @@
     "detalle": "Giro: Regulación y fomento del desarrollo económico | Personal: 11 a 30 personas | Dir: CARLOS J NADER, 5, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "JSQROO@SECTUR.GOB.MX"
+    "correo": "JSQROO@SECTUR.GOB.MX",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3629285",
@@ -1641,7 +1941,9 @@
     "detalle": "Giro: Regulación y fomento del desarrollo económico | Personal: 11 a 30 personas | Dir: NINGUNO, 5, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "",
-    "correo": "TURISMOCANCUNBJ@GMAIL.COM"
+    "correo": "TURISMOCANCUNBJ@GMAIL.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-10907433",
@@ -1653,7 +1955,9 @@
     "detalle": "Giro: Jardines botánicos y zoológicos del sector privado | Personal: 31 a 50 personas | Dir: LOCALIDAD 800, DOLPHINARIS PARK, DOLPHINARIS PARK,Solidaridad,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9985771007",
-    "correo": "SUPFYVRM@DOLPHONARIS.COM"
+    "correo": "SUPFYVRM@DOLPHONARIS.COM",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-6219766",
@@ -1665,7 +1969,9 @@
     "detalle": "Giro: Agencias de viajes | Personal: 6 a 10 personas | Dir: KUKULKAN, ZONA HOTELERA, CANCÚN,Benito Juárez,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9988830522",
-    "correo": "CONTADOR@DREAMSTOURS.NET"
+    "correo": "CONTADOR@DREAMSTOURS.NET",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   },
   {
     "id": "DENUE-3622899",
@@ -1677,6 +1983,8 @@
     "detalle": "Giro: Estacionamientos y pensiones para vehículos automotores | Personal: 6 a 10 personas | Dir: 22 DE ENERO, PLUTARCO ELÍAS CALLES, CHETUMAL,Othón P. Blanco,QUINTANA ROO",
     "fecha_deteccion": "2026-11-30",
     "telefono": "9838320161",
-    "correo": ""
+    "correo": "",
+    "impugnable": false,
+    "etapa_procesal": "Preventivo · Auditoría / Blindaje"
   }
 ]
