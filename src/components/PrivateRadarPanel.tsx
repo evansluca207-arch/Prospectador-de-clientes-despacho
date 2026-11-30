@@ -3,10 +3,12 @@ import {
   Check,
   Copy,
   FileDown,
+  Loader2,
   Lock,
   LogOut,
   MapPin,
   MessageCircle,
+  Play,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -92,7 +94,9 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
 }) => {
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
+  const [sessionPin, setSessionPin] = useState('');
   const [pinError, setPinError] = useState('');
+  const [triggeringRadar, setTriggeringRadar] = useState(false);
 
   const [baseProspects, setBaseProspects] = useState<RadarProspect[]>(DEMO_RADAR_PROSPECTS);
   const [cloudProspects, setCloudProspects] = useState<RadarProspect[] | null>(null);
@@ -115,7 +119,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{
-    type: 'info' | 'error';
+    type: 'info' | 'success' | 'error';
     text: string;
   } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -254,12 +258,59 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === RADAR_PIN) {
+    const cleanedPin = pinInput.trim();
+    if (cleanedPin === RADAR_PIN) {
       setUnlocked(true);
+      setSessionPin(cleanedPin);
       setPinError('');
       setPinInput('');
     } else {
       setPinError('PIN incorrecto. Verifica la clave de acceso del despacho.');
+    }
+  };
+
+  const handleTriggerRadar = async () => {
+    if (triggeringRadar) return;
+    setTriggeringRadar(true);
+    setActionFeedback(null);
+    try {
+      const response = await fetch('/api/trigger-radar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: sessionPin }),
+      });
+
+      let payload: { ok?: boolean; error?: string } | null = null;
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        try {
+          payload = (await response.json()) as { ok?: boolean; error?: string };
+        } catch {
+          payload = null;
+        }
+      }
+
+      if (!response.ok || !payload?.ok) {
+        setActionFeedback({
+          type: 'error',
+          text:
+            payload?.error ||
+            'No fue posible iniciar el Radar en GitHub Actions. Verifica la configuración del servidor.',
+        });
+        return;
+      }
+
+      setActionFeedback({
+        type: 'success',
+        text: "Radar iniciado en GitHub Actions. En 2 a 3 minutos toca 'Actualizar Radar' para ver los nuevos prospectos.",
+      });
+    } catch {
+      setActionFeedback({
+        type: 'error',
+        text: 'No se pudo conectar con /api/trigger-radar. Verifica tu conexión e intenta de nuevo.',
+      });
+    } finally {
+      setTriggeringRadar(false);
     }
   };
 
@@ -504,7 +555,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
           </div>
 
           {/* Barra de acciones del encabezado */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-2">
             <input
               ref={fileInputRef}
               type="file"
@@ -537,6 +588,22 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
             >
               <FileDown className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
               <span>{exportingPdf ? 'Generando...' : 'Exportar PDF'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleTriggerRadar()}
+              disabled={triggeringRadar}
+              data-testid="radar-trigger-btn"
+              title="Ejecuta manualmente el workflow radar_diario.yml en GitHub Actions"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[#C5A059] bg-slate-900 text-[#F4E3BC] text-[11px] sm:text-xs font-semibold hover:bg-slate-800 transition-colors disabled:opacity-65 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+            >
+              {triggeringRadar ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C5A059] shrink-0" aria-hidden="true" />
+              ) : (
+                <Play className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+              )}
+              <span>{triggeringRadar ? 'Iniciando Radar...' : 'Ejecutar Radar ahora'}</span>
             </button>
 
             <button
@@ -722,7 +789,9 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
             className={`rounded-lg border px-4 py-2.5 text-xs flex items-center justify-between gap-3 ${
               actionFeedback.type === 'error'
                 ? 'border-red-200 bg-red-50 text-red-700'
-                : 'border-slate-200 bg-white text-slate-700'
+                : actionFeedback.type === 'success'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 font-medium'
+                  : 'border-slate-200 bg-white text-slate-700'
             }`}
           >
             <span>{actionFeedback.text}</span>

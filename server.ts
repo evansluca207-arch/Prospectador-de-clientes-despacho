@@ -8,6 +8,7 @@ import {
   handleLegalMaps,
   handleLegalSearch,
 } from './api/_lib/geminiServer.js';
+import { handleTriggerRadar } from './api/_lib/triggerRadarServer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -62,6 +63,13 @@ async function startServer() {
   // 3. Maps Grounding for Courts, SAT, TFJA, IMSS & Fiscal Offices in Tabasco & Q. Roo
   app.post('/api/gemini/maps', async (req, res) => {
     const result = await handleLegalMaps(req.body);
+    return res.status(result.status).json(result.body);
+  });
+
+  // 4. Manual GitHub Actions trigger for Radar Fiscal workflow (radar_diario.yml)
+  app.post('/api/trigger-radar', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const result = await handleTriggerRadar(req.body);
     return res.status(result.status).json(result.body);
   });
 
