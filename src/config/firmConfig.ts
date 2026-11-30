@@ -5,7 +5,7 @@
 
 export const WHATSAPP_NUMBER = '529842623261';
 
-export const RADAR_PIN = '2026';
+export const RADAR_PIN = '5427';
 
 export const FIRM_INFO = {
   brandName: 'LG Consultoría Jurídica & Administrativa',

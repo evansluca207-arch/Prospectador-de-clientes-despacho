@@ -437,7 +437,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                     setPinInput(e.target.value);
                     setPinError('');
                   }}
-                  placeholder="Ingresa PIN (ej. 2026)"
+                  placeholder="Ingresa tu PIN de acceso"
                   className="mt-2 w-full min-h-[46px] rounded-lg border border-slate-300 px-3.5 py-2.5 font-mono text-base tracking-widest text-slate-900 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
                 />
                 {pinError && (
