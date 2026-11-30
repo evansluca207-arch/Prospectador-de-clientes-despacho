@@ -27,17 +27,19 @@ test('buildActiveFiltersSummary handles empty and active filters', () => {
 
   const summary = buildActiveFiltersSummary({
     plaza: 'Cancún (Quintana Roo)',
-    fuente: '69-B Presuntos',
+    fuente: 'DOF / Periódicos Oficiales',
     estado: 'Nuevo',
     search: 'hotel',
+    onlyImpugnable: true,
   });
+  assert.ok(summary.includes('Solo Impugnables (No firmes)'));
   assert.ok(summary.includes('Plaza: Cancún (Quintana Roo)'));
-  assert.ok(summary.includes('Fuente: 69-B Presuntos'));
+  assert.ok(summary.includes('Fuente: DOF / Periódicos Oficiales'));
   assert.ok(summary.includes('Estado: Nuevo'));
   assert.ok(summary.includes('Búsqueda: "hotel"'));
 });
 
-test('buildRadarPdfRows formats prospect details and private notes', () => {
+test('buildRadarPdfRows formats etapa_procesal, prospect details, and private notes', () => {
   const sample = DEMO_RADAR_PROSPECTS.slice(0, 2);
   const rows = buildRadarPdfRows(sample, {
     [sample[0].id]: 'Llamar el lunes al director fiscal',
@@ -47,6 +49,7 @@ test('buildRadarPdfRows formats prospect details and private notes', () => {
   assert.ok(rows[0].empresaRfc.includes(sample[0].razonSocial));
   assert.ok(rows[0].empresaRfc.includes(`RFC: ${sample[0].rfc}`));
   assert.ok(rows[0].fuenteUrgencia.includes('Urgencia Alta'));
+  assert.ok(rows[0].detalleNotas.includes('Etapa procesal: Impugnable'));
   assert.ok(rows[0].detalleNotas.includes('Nota privada: Llamar el lunes al director fiscal'));
   assert.equal(rows[1].detalleNotas.includes('Nota privada:'), false);
 });

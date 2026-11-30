@@ -4,6 +4,7 @@ import { parseCSVLine, normalizeText } from './csv69bParser';
 export type RadarPlaza = 'Villahermosa (Tabasco)' | 'Cancún (Quintana Roo)';
 
 export type RadarFuente =
+  | 'DOF / Periódicos Oficiales'
   | 'Estrados SAT/Estatal'
   | '69-B Presuntos'
   | 'Art. 69 Créditos Exigibles'
@@ -21,6 +22,8 @@ export interface RadarProspect {
   fuente: RadarFuente;
   estado: LeadStatus;
   urgencia?: RadarUrgency;
+  impugnable?: boolean;
+  etapa_procesal?: string;
   fechaDeteccion: string;
   detalle: string;
   telefono: string;
@@ -33,6 +36,7 @@ export const RADAR_PLAZAS: RadarPlaza[] = [
 ];
 
 export const RADAR_FUENTES: RadarFuente[] = [
+  'DOF / Periódicos Oficiales',
   'Estrados SAT/Estatal',
   '69-B Presuntos',
   'Art. 69 Créditos Exigibles',
@@ -57,6 +61,8 @@ export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
     plaza: 'Villahermosa (Tabasco)',
     fuente: '69-B Presuntos',
     estado: 'Nuevo',
+    impugnable: true,
+    etapa_procesal: 'Impugnable · 69-B Presunto (15 días hábiles)',
     fechaDeteccion: '2026-11-18',
     detalle: 'Oficio global de presunción 500-05-2026-04119 · Ventana activa de 15 días hábiles para desvirtuar.',
     telefono: '529931120044',
@@ -69,10 +75,27 @@ export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
     plaza: 'Villahermosa (Tabasco)',
     fuente: 'Estrados SAT/Estatal',
     estado: 'En Seguimiento',
+    impugnable: true,
+    etapa_procesal: 'Impugnable · Notificación por estrados activa',
     fechaDeteccion: '2026-11-14',
-    detalle: 'Notificación por estrados de mandamiento de ejecución · Secretaría de Finanzas de Tabasco.',
+    detalle: 'Notificación por estrados de mandamiento de ejecución · Secretaría de Finanzas de Tabasco. Portal: https://www.sat.gob.mx/aplicacion/operacion/77770/consulta-las-notificaciones-por-estrados',
     telefono: '529932458810',
     correo: 'administracion@ciisureste.com.mx',
+  },
+  {
+    id: 'rad-dof-01',
+    rfc: 'Publicación DOF',
+    razonSocial: 'EDICTO FISCAL · GRUPO CONSTRUCTOR DEL CARIBE SA DE CV',
+    plaza: 'Cancún (Quintana Roo)',
+    fuente: 'DOF / Periódicos Oficiales',
+    estado: 'Nuevo',
+    urgencia: 'Alta',
+    impugnable: true,
+    etapa_procesal: 'Impugnable · Notificación por Edictos (Plazo activo)',
+    fechaDeteccion: '2026-11-28',
+    detalle: 'DOF hoy: Edicto de notificación de oficio de observaciones en materia fiscal federal | Enlace: https://www.dof.gob.mx/index.php',
+    telefono: '',
+    correo: '',
   },
   {
     id: 'rad-cun-01',
@@ -81,6 +104,8 @@ export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
     plaza: 'Cancún (Quintana Roo)',
     fuente: '69-B Presuntos',
     estado: 'Nuevo',
+    impugnable: true,
+    etapa_procesal: 'Impugnable · 69-B Presunto (15 días hábiles)',
     fechaDeteccion: '2026-11-20',
     detalle: 'Publicado en listado de presuntos SAT · Proveedor hotelero en Zona Hotelera Cancún.',
     telefono: '529988401290',
@@ -93,6 +118,8 @@ export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
     plaza: 'Cancún (Quintana Roo)',
     fuente: 'Art. 69 Créditos Exigibles',
     estado: 'Contactado',
+    impugnable: false,
+    etapa_procesal: 'En cobro / Revisar notificación PAE',
     fechaDeteccion: '2026-11-12',
     detalle: 'Registro en listado Art. 69 CFF por crédito exigible + revisión estatal SATQ.',
     telefono: '529981904432',
@@ -105,6 +132,8 @@ export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
     plaza: 'Villahermosa (Tabasco)',
     fuente: 'Art. 69 Créditos Exigibles',
     estado: 'Nuevo',
+    impugnable: false,
+    etapa_procesal: 'En cobro / Revisar notificación PAE',
     fechaDeteccion: '2026-11-22',
     detalle: 'Crédito fiscal exigible publicado · Riesgo inminente de inmovilización bancaria.',
     telefono: '529933519022',
@@ -117,6 +146,8 @@ export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
     plaza: 'Cancún (Quintana Roo)',
     fuente: 'DENUE (Preventivo)',
     estado: 'Nuevo',
+    impugnable: false,
+    etapa_procesal: 'Preventivo · Auditoría / Blindaje',
     fechaDeteccion: '2026-11-19',
     detalle: 'Empresa con más de 120 colaboradores (DENUE) · Candidato a auditoría preventiva REPSE/IMSS y 69-B.',
     telefono: '529982157780',
@@ -144,6 +175,9 @@ export function normalizePlaza(raw: string): RadarPlaza {
 
 export function normalizeFuente(raw: string): RadarFuente {
   const clean = normalizeText(raw);
+  if (clean.includes('DOF') || clean.includes('PERIODICO')) {
+    return 'DOF / Periódicos Oficiales';
+  }
   if (clean.includes('69-B') || clean.includes('69B') || clean.includes('PRESUNT')) {
     return '69-B Presuntos';
   }
@@ -177,7 +211,8 @@ export function getProspectUrgency(prospect: RadarProspect): RadarUrgency {
   if (prospect.urgencia) return prospect.urgencia;
   if (
     prospect.fuente === '69-B Presuntos' ||
-    prospect.fuente === 'Art. 69 Créditos Exigibles'
+    prospect.fuente === 'Art. 69 Créditos Exigibles' ||
+    prospect.fuente === 'DOF / Periódicos Oficiales'
   ) {
     return 'Alta';
   }
@@ -185,6 +220,27 @@ export function getProspectUrgency(prospect: RadarProspect): RadarUrgency {
     return 'Media';
   }
   return 'Preventivo';
+}
+
+export function isProspectImpugnable(prospect: RadarProspect): boolean {
+  if (typeof prospect.impugnable === 'boolean') {
+    return prospect.impugnable;
+  }
+  return (
+    prospect.fuente === '69-B Presuntos' ||
+    prospect.fuente === 'Estrados SAT/Estatal' ||
+    prospect.fuente === 'DOF / Periódicos Oficiales'
+  );
+}
+
+function parseOptionalBoolean(value: unknown): boolean | undefined {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') {
+    const clean = value.trim().toLowerCase();
+    if (clean === 'true' || clean === 'si' || clean === 'sí' || clean === '1') return true;
+    if (clean === 'false' || clean === 'no' || clean === '0') return false;
+  }
+  return undefined;
 }
 
 export interface RadarKpis {
@@ -225,19 +281,30 @@ export function parseRadarImport(content: string, filename: string): RadarProspe
 
     return arr
       .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
-      .map((item, idx) => ({
-        id: sanitizeId(String(item.id ?? item.rfc ?? `imp-${idx}`), idx),
-        rfc: sanitizeRfc(String(item.rfc ?? '')),
-        razonSocial: String(item.razonSocial ?? item.razon_social ?? item.empresa ?? item.nombre ?? 'Empresa sin denominación').trim().slice(0, 200),
-        plaza: normalizePlaza(String(item.plaza ?? item.ciudad ?? '')),
-        fuente: normalizeFuente(String(item.fuente ?? item.origen ?? '')),
-        estado: normalizeLeadStatus(String(item.estado ?? 'Nuevo')),
-        urgencia: normalizeUrgency(String(item.urgencia ?? '')),
-        fechaDeteccion: String(item.fechaDeteccion ?? item.fecha_deteccion ?? item.fecha ?? new Date().toISOString().slice(0, 10)).slice(0, 32),
-        detalle: String(item.detalle ?? item.notas ?? 'Registro importado desde Radar Fiscal.').slice(0, 500),
-        telefono: String(item.telefono ?? item.whatsapp ?? '').slice(0, 30),
-        correo: String(item.correo ?? item.email ?? '').slice(0, 160),
-      }));
+      .map((item, idx) => {
+        const rawEtapa = item.etapa_procesal ?? item.etapaProcesal;
+        const etapa_procesal =
+          typeof rawEtapa === 'string' && rawEtapa.trim().length > 0
+            ? rawEtapa.trim().slice(0, 160)
+            : undefined;
+        const impugnable = parseOptionalBoolean(item.impugnable);
+
+        return {
+          id: sanitizeId(String(item.id ?? item.rfc ?? `imp-${idx}`), idx),
+          rfc: sanitizeRfc(String(item.rfc ?? '')),
+          razonSocial: String(item.razonSocial ?? item.razon_social ?? item.empresa ?? item.nombre ?? 'Empresa sin denominación').trim().slice(0, 200),
+          plaza: normalizePlaza(String(item.plaza ?? item.ciudad ?? '')),
+          fuente: normalizeFuente(String(item.fuente ?? item.origen ?? '')),
+          estado: normalizeLeadStatus(String(item.estado ?? 'Nuevo')),
+          urgencia: normalizeUrgency(String(item.urgencia ?? '')),
+          ...(impugnable !== undefined ? { impugnable } : {}),
+          ...(etapa_procesal ? { etapa_procesal } : {}),
+          fechaDeteccion: String(item.fechaDeteccion ?? item.fecha_deteccion ?? item.fecha ?? new Date().toISOString().slice(0, 10)).slice(0, 32),
+          detalle: String(item.detalle ?? item.notas ?? 'Registro importado desde Radar Fiscal.').slice(0, 500),
+          telefono: String(item.telefono ?? item.whatsapp ?? '').slice(0, 30),
+          correo: String(item.correo ?? item.email ?? '').slice(0, 160),
+        };
+      });
   }
 
   // CSV fallback
@@ -266,6 +333,8 @@ export function parseRadarImport(content: string, filename: string): RadarProspe
   const detailIdx = col(['DETALLE', 'NOTA', 'ACTO'], 6);
   const phoneIdx = col(['TELEFONO', 'WHATSAPP', 'TEL'], 7);
   const emailIdx = col(['CORREO', 'EMAIL'], 8);
+  const etapaIdx = col(['ETAPA'], -1);
+  const impugnableIdx = col(['IMPUGNABLE'], -1);
 
   const items: RadarProspect[] = [];
   for (let i = 1; i < lines.length; i += 1) {
@@ -273,6 +342,8 @@ export function parseRadarImport(content: string, filename: string): RadarProspe
     const razon = (cols[nameIdx] ?? '').trim();
     if (!razon) continue;
     const rfc = sanitizeRfc(cols[rfcIdx] ?? '');
+    const etapa = etapaIdx !== -1 ? (cols[etapaIdx] ?? '').trim().slice(0, 160) : '';
+    const imp = impugnableIdx !== -1 ? parseOptionalBoolean(cols[impugnableIdx]) : undefined;
     items.push({
       id: sanitizeId(`${rfc}-${i}`, i),
       rfc,
@@ -280,6 +351,8 @@ export function parseRadarImport(content: string, filename: string): RadarProspe
       plaza: normalizePlaza(cols[plazaIdx] ?? ''),
       fuente: normalizeFuente(cols[fuenteIdx] ?? ''),
       estado: normalizeLeadStatus(cols[statusIdx] ?? 'Nuevo'),
+      ...(imp !== undefined ? { impugnable: imp } : {}),
+      ...(etapa ? { etapa_procesal: etapa } : {}),
       fechaDeteccion: (cols[dateIdx] ?? new Date().toISOString().slice(0, 10)).trim().slice(0, 32),
       detalle: (cols[detailIdx] ?? 'Prospecto importado vía CSV.').trim().slice(0, 500),
       telefono: (cols[phoneIdx] ?? '').trim().slice(0, 30),
@@ -296,33 +369,100 @@ export function filterRadarProspects(
     fuente: 'Todas' | RadarFuente;
     estado: 'Todos' | LeadStatus;
     search: string;
+    onlyImpugnable?: boolean;
   }
 ): RadarProspect[] {
   const q = normalizeText(filters.search);
   return prospects.filter((p) => {
+    if (filters.onlyImpugnable && !isProspectImpugnable(p)) return false;
     if (filters.plaza !== 'Todas' && p.plaza !== filters.plaza) return false;
     if (filters.fuente !== 'Todas' && p.fuente !== filters.fuente) return false;
     if (filters.estado !== 'Todos' && p.estado !== filters.estado) return false;
     if (q.length >= 2) {
-      const hay = normalizeText(`${p.rfc} ${p.razonSocial} ${p.detalle} ${p.correo}`);
+      const hay = normalizeText(
+        `${p.rfc} ${p.razonSocial} ${p.detalle} ${p.etapa_procesal ?? ''} ${p.correo}`
+      );
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 }
 
+export type TextLinkPart =
+  | { type: 'text'; value: string }
+  | { type: 'link'; href: string; label: string };
+
+const URL_TOKEN_REGEX = /(https?:\/\/[^\s<>"{}|\\^`[\]]+)/gi;
+const TRAILING_PUNCTUATION_REGEX = /[.,;:!?)]+$/;
+
+export function splitTextWithSafeLinks(text: string): TextLinkPart[] {
+  if (!text) return [];
+  const parts: TextLinkPart[] = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(URL_TOKEN_REGEX)) {
+    const rawUrl = match[0];
+    const startIndex = match.index ?? 0;
+
+    if (startIndex > lastIndex) {
+      parts.push({ type: 'text', value: text.slice(lastIndex, startIndex) });
+    }
+
+    const trailingMatch = rawUrl.match(TRAILING_PUNCTUATION_REGEX);
+    const trailing = trailingMatch ? trailingMatch[0] : '';
+    const candidate = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
+
+    let validatedHref: string | null = null;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        validatedHref = parsed.toString();
+      }
+    } catch {
+      validatedHref = null;
+    }
+
+    if (validatedHref) {
+      parts.push({ type: 'link', href: validatedHref, label: candidate });
+      lastIndex = startIndex + candidate.length;
+    } else {
+      parts.push({ type: 'text', value: rawUrl });
+      lastIndex = startIndex + rawUrl.length;
+    }
+  }
+
+  if (lastIndex < text.length) {
+    const remaining = text.slice(lastIndex);
+    const prev = parts[parts.length - 1];
+    if (prev && prev.type === 'text') {
+      prev.value += remaining;
+    } else {
+      parts.push({ type: 'text', value: remaining });
+    }
+  }
+
+  return parts;
+}
+
 export function buildFirstContactWhatsAppUrl(prospect: RadarProspect): string {
   const cityLabel =
     prospect.plaza === 'Villahermosa (Tabasco)' ? 'Villahermosa' : 'Cancún';
   let contextPhrase = 'un aviso en publicaciones fiscales oficiales';
-  if (prospect.fuente === '69-B Presuntos') {
-    contextPhrase = 'una publicación reciente en el listado de presuntos del Art. 69-B del CFF con plazo acotado para desvirtuar';
+  if (prospect.fuente === 'DOF / Periódicos Oficiales') {
+    contextPhrase =
+      'una publicación reciente en el Diario Oficial de la Federación o Periódico Oficial estatal que podría activar plazos de defensa';
+  } else if (prospect.fuente === '69-B Presuntos') {
+    contextPhrase =
+      'una publicación reciente en el listado de presuntos del Art. 69-B del CFF con plazo acotado para desvirtuar';
   } else if (prospect.fuente === 'Estrados SAT/Estatal') {
-    contextPhrase = 'una notificación reciente en estrados de autoridad fiscal que podría activar plazos de defensa';
+    contextPhrase =
+      'una notificación reciente en estrados de autoridad fiscal que podría activar plazos de defensa';
   } else if (prospect.fuente === 'Art. 69 Créditos Exigibles') {
-    contextPhrase = 'un registro público en listados del Art. 69 CFF que suele requerir revisión preventiva de cuentas y medios de defensa';
+    contextPhrase =
+      'un registro público en listados del Art. 69 CFF que suele requerir revisión preventiva de cuentas y medios de defensa';
   } else if (prospect.fuente === 'DENUE (Preventivo)') {
-    contextPhrase = 'nuestro programa de blindaje preventivo fiscal, laboral-IMSS y contractual para empresas en la región';
+    contextPhrase =
+      'nuestro programa de blindaje preventivo fiscal, laboral-IMSS y contractual para empresas en la región';
   }
 
   const msg = `Estimado equipo de ${prospect.razonSocial}, le saluda el área de Defensa Fiscal y Corporativa de LG Consultoría Jurídica & Administrativa (${cityLabel}). Con pleno respeto y carácter estrictamente informativo, identificamos en fuentes públicas ${contextPhrase}. Si aún no cuentan con estrategia legal en curso, quedamos a su disposición para una breve sesión confidencial sin compromiso.`;

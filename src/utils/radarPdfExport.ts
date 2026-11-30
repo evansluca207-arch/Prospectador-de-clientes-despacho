@@ -15,6 +15,7 @@ export interface RadarPdfFilters {
   fuente: 'Todas' | RadarFuente;
   estado: 'Todos' | LeadStatus;
   search: string;
+  onlyImpugnable?: boolean;
 }
 
 export interface RadarPdfExportOptions {
@@ -58,6 +59,7 @@ export function buildRadarPdfFilename(date: Date = new Date()): string {
 
 export function buildActiveFiltersSummary(filters: RadarPdfFilters): string {
   const parts: string[] = [];
+  if (filters.onlyImpugnable) parts.push('Solo Impugnables (No firmes)');
   if (filters.plaza !== 'Todas') parts.push(`Plaza: ${filters.plaza}`);
   if (filters.fuente !== 'Todas') parts.push(`Fuente: ${filters.fuente}`);
   if (filters.estado !== 'Todos') parts.push(`Estado: ${filters.estado}`);
@@ -83,7 +85,12 @@ export function buildRadarPdfRows(
   return prospects.map((p) => {
     const urgency = getProspectUrgency(p);
     const note = (notesMap[p.id] ?? '').trim();
-    const detailLines = [sanitizePdfText(p.detalle)];
+    const etapa = (p.etapa_procesal ?? '').trim();
+    const detailLines: string[] = [];
+    if (etapa.length > 0) {
+      detailLines.push(`Etapa procesal: ${sanitizePdfText(etapa)}`);
+    }
+    detailLines.push(sanitizePdfText(p.detalle));
     if (note.length > 0) {
       detailLines.push(`Nota privada: ${sanitizePdfText(note)}`);
     }

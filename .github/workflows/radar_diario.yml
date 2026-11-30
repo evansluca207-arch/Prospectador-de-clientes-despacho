@@ -30,6 +30,7 @@ jobs:
       - name: Ejecutar Radar Fiscal
         env:
           INEGI_TOKEN: ${{ secrets.INEGI_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/main.py
 
       - name: Guardar cambios en el repositorio (actualiza Vercel)

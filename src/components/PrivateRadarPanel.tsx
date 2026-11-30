@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Check,
   Copy,
+  ExternalLink,
   FileDown,
   Loader2,
   Lock,
@@ -11,6 +12,7 @@ import {
   Play,
   RefreshCw,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Upload,
 } from 'lucide-react';
@@ -29,6 +31,7 @@ import {
   DEMO_RADAR_PROSPECTS,
   filterRadarProspects,
   getProspectUrgency,
+  isProspectImpugnable,
   LEAD_STATUSES,
   LeadStatus,
   parseRadarImport,
@@ -40,6 +43,7 @@ import {
   RadarPlaza,
   RadarProspect,
   RadarUrgency,
+  splitTextWithSafeLinks,
 } from '../utils/radarData';
 import { exportRadarProspectsToPdf } from '../utils/radarPdfExport';
 
@@ -88,6 +92,41 @@ function getUrgencyBadgeStyle(urgency: RadarUrgency): {
   };
 }
 
+function getProceduralStageBadgeClasses(impugnable: boolean): string {
+  if (impugnable) {
+    return 'bg-emerald-50 text-emerald-900 border border-emerald-300';
+  }
+  return 'bg-slate-100 text-slate-700 border border-slate-200';
+}
+
+const DetailTextWithLinks: React.FC<{ text: string }> = ({ text }) => {
+  const parts = splitTextWithSafeLinks(text);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part.type === 'link' ? (
+          <a
+            key={`${part.href}-${idx}`}
+            href={part.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="radar-detail-link"
+            className="text-[#0F172A] underline decoration-[#C5A059] underline-offset-2 hover:text-[#9A7A3A] font-medium break-all"
+          >
+            {part.label}
+            <ExternalLink
+              className="inline-block w-3 h-3 ml-1 -mt-0.5 text-[#9A7A3A] align-middle"
+              aria-hidden="true"
+            />
+          </a>
+        ) : (
+          <React.Fragment key={idx}>{part.value}</React.Fragment>
+        )
+      )}
+    </>
+  );
+};
+
 export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
   isOpen,
   onClose,
@@ -114,6 +153,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
   const [plazaFilter, setPlazaFilter] = useState<'Todas' | RadarPlaza>('Todas');
   const [fuenteFilter, setFuenteFilter] = useState<'Todas' | RadarFuente>('Todas');
   const [estadoFilter, setEstadoFilter] = useState<'Todos' | LeadStatus>('Todos');
+  const [onlyImpugnable, setOnlyImpugnable] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -238,6 +278,11 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
 
   const kpis = useMemo(() => computeRadarKpis(mergedProspects), [mergedProspects]);
 
+  const impugnableCount = useMemo(
+    () => mergedProspects.filter((p) => isProspectImpugnable(p)).length,
+    [mergedProspects]
+  );
+
   const activeFilterCount =
     (plazaFilter !== 'Todas' ? 1 : 0) +
     (fuenteFilter !== 'Todas' ? 1 : 0) +
@@ -249,9 +294,10 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
         plaza: plazaFilter,
         fuente: fuenteFilter,
         estado: estadoFilter,
+        onlyImpugnable,
         search: searchQuery,
       }),
-    [mergedProspects, plazaFilter, fuenteFilter, estadoFilter, searchQuery]
+    [mergedProspects, plazaFilter, fuenteFilter, estadoFilter, onlyImpugnable, searchQuery]
   );
 
   if (!isOpen) return null;
@@ -391,6 +437,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
           plaza: plazaFilter,
           fuente: fuenteFilter,
           estado: estadoFilter,
+          onlyImpugnable,
           search: searchQuery,
         },
         dataSourceLabel,
@@ -424,6 +471,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
     setPlazaFilter('Todas');
     setFuenteFilter('Todas');
     setEstadoFilter('Todos');
+    setOnlyImpugnable(false);
     setSearchQuery('');
   };
 
@@ -779,6 +827,50 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               </div>
             </div>
           )}
+
+          {/* Interruptor destacado: Solo Impugnables (No firmes) */}
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+                  onlyImpugnable
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                    : 'bg-slate-50 border-slate-200 text-[#9A7A3A]'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-semibold text-[#0F172A] leading-tight">
+                  Solo Impugnables (No firmes)
+                </p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  {impugnableCount} con defensa viable · 69-B Presuntos, Estrados y DOF / Periódicos Oficiales
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={onlyImpugnable}
+              aria-label="Solo Impugnables (No firmes)"
+              data-testid="radar-only-impugnable-toggle"
+              onClick={() => setOnlyImpugnable((prev) => !prev)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-[#C5A059]/60 ${
+                onlyImpugnable
+                  ? 'bg-emerald-600 border-emerald-700'
+                  : 'bg-slate-200 border-slate-300 hover:bg-slate-300'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                  onlyImpugnable ? 'translate-x-5' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
         {/* Feedback de recarga / importación */}
@@ -818,7 +910,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
             </strong>{' '}
             prospectos
           </span>
-          {(activeFilterCount > 0 || searchQuery.trim().length > 0) && (
+          {(activeFilterCount > 0 || onlyImpugnable || searchQuery.trim().length > 0) && (
             <button
               type="button"
               onClick={clearFilters}
@@ -846,6 +938,8 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               {filteredProspects.map((p) => {
                 const urgency = getProspectUrgency(p);
                 const urgencyBadge = getUrgencyBadgeStyle(urgency);
+                const impugnable = isProspectImpugnable(p);
+                const etapaProcesal = p.etapa_procesal?.trim();
                 const noteValue = notesMap[p.id] ?? '';
 
                 return (
@@ -854,7 +948,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                     data-testid={`radar-card-${p.id}`}
                     className="rounded-xl bg-white border border-slate-200 p-4 space-y-3.5"
                   >
-                    {/* Arriba: Nombre en negritas, RFC debajo y dos insignias pequeñas (Urgencia + Fuente) */}
+                    {/* Arriba: Nombre en negritas, RFC debajo e insignias (Urgencia + Fuente + Etapa Procesal) */}
                     <div className="space-y-2">
                       <div>
                         <h3 className="text-sm font-bold text-slate-900 leading-snug break-words">
@@ -872,6 +966,17 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0F172A]/5 text-[#0F172A] border border-slate-200">
                           {p.fuente}
                         </span>
+                        {etapaProcesal && (
+                          <span
+                            data-testid="radar-etapa-badge"
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${getProceduralStageBadgeClasses(impugnable)}`}
+                          >
+                            {impugnable && (
+                              <ShieldCheck className="w-3 h-3 shrink-0 text-emerald-700" aria-hidden="true" />
+                            )}
+                            <span>{etapaProcesal}</span>
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -884,7 +989,9 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                           Detectado: {p.fechaDeteccion}
                         </span>
                       </div>
-                      <p className="text-slate-700 leading-relaxed">{p.detalle}</p>
+                      <p className="text-slate-700 leading-relaxed">
+                        <DetailTextWithLinks text={p.detalle} />
+                      </p>
                     </div>
 
                     {/* Seguimiento: Selector de estatus + Notas privadas (auto-guardado localStorage) */}
@@ -996,6 +1103,8 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                   {filteredProspects.map((p) => {
                     const urgency = getProspectUrgency(p);
                     const urgencyBadge = getUrgencyBadgeStyle(urgency);
+                    const impugnable = isProspectImpugnable(p);
+                    const etapaProcesal = p.etapa_procesal?.trim();
                     const noteValue = notesMap[p.id] ?? '';
 
                     return (
@@ -1003,7 +1112,22 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                         <td className="py-3.5 px-5 align-top max-w-md">
                           <div className="font-bold text-slate-900">{p.razonSocial}</div>
                           <div className="mt-0.5 font-mono text-[11px] text-slate-500">{p.rfc}</div>
-                          <p className="mt-1.5 text-slate-600 leading-relaxed">{p.detalle}</p>
+                          {etapaProcesal && (
+                            <div className="mt-1.5">
+                              <span
+                                data-testid="radar-etapa-badge"
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${getProceduralStageBadgeClasses(impugnable)}`}
+                              >
+                                {impugnable && (
+                                  <ShieldCheck className="w-3 h-3 shrink-0 text-emerald-700" aria-hidden="true" />
+                                )}
+                                <span>{etapaProcesal}</span>
+                              </span>
+                            </div>
+                          )}
+                          <p className="mt-1.5 text-slate-600 leading-relaxed">
+                            <DetailTextWithLinks text={p.detalle} />
+                          </p>
                         </td>
 
                         <td className="py-3.5 px-4 align-top whitespace-nowrap">

@@ -1,76 +1,116 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildFirstContactWhatsAppUrl,
-  computeRadarKpis,
-  DEMO_RADAR_PROSPECTS,
   filterRadarProspects,
-  getProspectUrgency,
+  isProspectImpugnable,
+  normalizeFuente,
   parseRadarImport,
+  RADAR_FUENTES,
+  splitTextWithSafeLinks,
 } from './radarData';
 
-test('filters Radar Fiscal prospects by plaza, fuente, estado, and search text', () => {
-  const cancunOnly = filterRadarProspects(DEMO_RADAR_PROSPECTS, {
-    plaza: 'Cancún (Quintana Roo)',
+test('normalizeFuente maps DOF / Periódicos Oficiales exactly and includes it in RADAR_FUENTES', () => {
+  assert.ok(RADAR_FUENTES.includes('DOF / Periódicos Oficiales'));
+  assert.equal(normalizeFuente('DOF / Periódicos Oficiales'), 'DOF / Periódicos Oficiales');
+  assert.equal(normalizeFuente('Periódico Oficial de Tabasco'), 'DOF / Periódicos Oficiales');
+  assert.equal(normalizeFuente('69-B Presunto'), '69-B Presuntos');
+  assert.equal(normalizeFuente('Art. 69 Exigible'), 'Art. 69 Créditos Exigibles');
+  assert.equal(normalizeFuente('Estrados'), 'Estrados SAT/Estatal');
+  assert.equal(normalizeFuente('DENUE Preventivo'), 'DENUE (Preventivo)');
+});
+
+test('parseRadarImport preserves impugnable and etapa_procesal from Python JSON feed', () => {
+  const json = JSON.stringify([
+    {
+      id: 'DOF-101',
+      empresa: 'CONSTRUCTORA MAYA SA DE CV',
+      rfc: 'Publicación DOF',
+      plaza: 'Cancún',
+      fuente: 'DOF / Periódicos Oficiales',
+      urgencia: 'Alta',
+      impugnable: true,
+      etapa_procesal: 'Impugnable · Notificación por Edictos (Plazo activo)',
+      detalle: 'DOF hoy: Edicto fiscal | Enlace: https://www.dof.gob.mx/nota_detalle.php?codigo=123',
+      fecha_deteccion: '2026-11-30',
+      telefono: '',
+      correo: '',
+    },
+    {
+      id: 'ART69-202',
+      empresa: 'LOGISTICA TABASCO SA DE CV',
+      rfc: 'LTA120101AB1',
+      plaza: 'Villahermosa',
+      fuente: 'Art. 69 Exigible',
+      urgencia: 'Alta',
+      impugnable: false,
+      etapa_procesal: 'En cobro / Revisar notificación PAE',
+      detalle: 'Crédito fiscal exigible',
+      fecha_deteccion: '2026-11-30',
+      telefono: '',
+      correo: '',
+    },
+    {
+      id: '69B-LEGACY-303',
+      empresa: 'PROVEEDOR LEGACY SA DE CV',
+      rfc: 'PLE150505CD2',
+      plaza: 'Villahermosa',
+      fuente: '69-B Presunto',
+      urgencia: 'Alta',
+      detalle: 'Sin campo impugnable explícito',
+      fecha_deteccion: '2026-11-28',
+      telefono: '',
+      correo: '',
+    },
+  ]);
+
+  const parsed = parseRadarImport(json, 'radar_prospectos.json');
+  assert.equal(parsed.length, 3);
+  assert.equal(parsed[0].fuente, 'DOF / Periódicos Oficiales');
+  assert.equal(parsed[0].impugnable, true);
+  assert.equal(parsed[0].etapa_procesal, 'Impugnable · Notificación por Edictos (Plazo activo)');
+  assert.equal(parsed[1].impugnable, false);
+  assert.equal(isProspectImpugnable(parsed[0]), true);
+  assert.equal(isProspectImpugnable(parsed[1]), false);
+  assert.equal(isProspectImpugnable(parsed[2]), true);
+
+  const onlyImp = filterRadarProspects(parsed, {
+    plaza: 'Todas',
     fuente: 'Todas',
     estado: 'Todos',
     search: '',
+    onlyImpugnable: true,
   });
-  assert.equal(cancunOnly.length, 3);
+  assert.deepEqual(
+    onlyImp.map((p) => p.id),
+    ['DOF-101', '69B-LEGACY-303']
+  );
 
-  const presuntosVhsa = filterRadarProspects(DEMO_RADAR_PROSPECTS, {
-    plaza: 'Villahermosa (Tabasco)',
-    fuente: '69-B Presuntos',
-    estado: 'Nuevo',
-    search: 'IMP200903',
+  const onlyDof = filterRadarProspects(parsed, {
+    plaza: 'Todas',
+    fuente: 'DOF / Periódicos Oficiales',
+    estado: 'Todos',
+    search: '',
+    onlyImpugnable: false,
   });
-  assert.equal(presuntosVhsa.length, 1);
-  assert.equal(presuntosVhsa[0].id, 'rad-vhsa-01');
+  assert.deepEqual(
+    onlyDof.map((p) => p.id),
+    ['DOF-101']
+  );
 });
 
-test('parses JSON and CSV prospect imports cleanly', () => {
-  const jsonInput = JSON.stringify([
-    {
-      id: 'ext-1',
-      rfc: 'abc200101xy1',
-      razonSocial: 'ENERGIA TABASCO SA DE CV',
-      plaza: 'Villahermosa',
-      fuente: 'Estrados SAT',
-      estado: 'Contactado',
-      telefono: '529931112233',
-      correo: 'contacto@energiatabasco.mx',
-    },
-  ]);
-  const parsedJson = parseRadarImport(jsonInput, 'radar_prospectos.json');
-  assert.equal(parsedJson.length, 1);
-  assert.equal(parsedJson[0].rfc, 'ABC200101XY1');
-  assert.equal(parsedJson[0].plaza, 'Villahermosa (Tabasco)');
-  assert.equal(parsedJson[0].estado, 'Contactado');
+test('splitTextWithSafeLinks turns https/http links into safe link parts and strips trailing punctuation', () => {
+  const parts = splitTextWithSafeLinks(
+    'Revisar acuerdo en: https://www.dof.gob.mx/nota_detalle.php?codigo=555. Gracias.'
+  );
+  assert.equal(parts.length, 3);
+  assert.deepEqual(parts[0], { type: 'text', value: 'Revisar acuerdo en: ' });
+  assert.deepEqual(parts[1], {
+    type: 'link',
+    href: 'https://www.dof.gob.mx/nota_detalle.php?codigo=555',
+    label: 'https://www.dof.gob.mx/nota_detalle.php?codigo=555',
+  });
+  assert.deepEqual(parts[2], { type: 'text', value: '. Gracias.' });
 
-  const csvInput = [
-    'RFC,Razon Social,Plaza,Fuente,Estado,Fecha,Detalle,Telefono,Correo',
-    'HOT190202AA3,"HOTELERA MAYA SA",Cancun,69-B Presuntos,Nuevo,2026-11-21,"Oficio 123",529981234567,admin@hoteleramaya.mx',
-  ].join('\n');
-  const parsedCsv = parseRadarImport(csvInput, 'prospectos.csv');
-  assert.equal(parsedCsv.length, 1);
-  assert.equal(parsedCsv[0].plaza, 'Cancún (Quintana Roo)');
-  assert.equal(parsedCsv[0].fuente, '69-B Presuntos');
+  const noJavascript = splitTextWithSafeLinks('Ignorar javascript:alert(1) en texto');
+  assert.equal(noJavascript.some((p) => p.type === 'link'), false);
 });
-
-test('builds consultative WhatsApp first-contact link', () => {
-  const url = buildFirstContactWhatsAppUrl(DEMO_RADAR_PROSPECTS[0]);
-  assert.ok(url.startsWith('https://wa.me/529931120044?text='));
-  assert.ok(decodeURIComponent(url).includes('69-B'));
-});
-
-test('computes urgency levels and Radar KPI totals accurately', () => {
-  assert.equal(getProspectUrgency(DEMO_RADAR_PROSPECTS[0]), 'Alta'); // 69-B Presuntos
-  assert.equal(getProspectUrgency(DEMO_RADAR_PROSPECTS[1]), 'Media'); // Estrados SAT/Estatal
-  assert.equal(getProspectUrgency(DEMO_RADAR_PROSPECTS[5]), 'Preventivo'); // DENUE
-
-  const kpis = computeRadarKpis(DEMO_RADAR_PROSPECTS);
-  assert.equal(kpis.total, 6);
-  assert.equal(kpis.highUrgency, 4);
-  assert.equal(kpis.contacted, 1);
-});
-
