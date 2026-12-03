@@ -1,6 +1,6 @@
 [
   {
-    "id": "EST-DIR-Villahermosa-2026-12-02",
+    "id": "EST-DIR-Villahermosa-2026-12-03",
     "empresa": "Revisión Diaria: Estrados SAT (Tabasco 1)",
     "rfc": "Portal Oficial",
     "plaza": "Villahermosa",
@@ -9,12 +9,12 @@
     "impugnable": true,
     "etapa_procesal": "Verificación manual de estrados (IP México)",
     "detalle": "El portal bloqueó IP extranjera o requiere revisión directa. Abrir portal oficial: https://www.sat.gob.mx/aplicacion/operacion/77770/consulta-las-notificaciones-por-estrados",
-    "fecha_deteccion": "2026-12-02",
+    "fecha_deteccion": "2026-12-03",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "EST-DIR-Cancún-2026-12-02",
+    "id": "EST-DIR-Cancún-2026-12-03",
     "empresa": "Revisión Diaria: Estrados SATQ (Quintana Roo)",
     "rfc": "Portal Oficial",
     "plaza": "Cancún",
@@ -23,12 +23,12 @@
     "impugnable": true,
     "etapa_procesal": "Verificación manual de estrados (IP México)",
     "detalle": "El portal bloqueó IP extranjera o requiere revisión directa. Abrir portal oficial: https://www.satq.qroo.gob.mx/",
-    "fecha_deteccion": "2026-12-02",
+    "fecha_deteccion": "2026-12-03",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "PO-DIR-Vil-2026-12-02",
+    "id": "PO-DIR-Vil-2026-12-03",
     "empresa": "PDFs Revisados sin Edictos Fiscales: Periódico Oficial de Tabasco",
     "rfc": "Consulta Estatal",
     "plaza": "Villahermosa",
@@ -37,12 +37,12 @@
     "impugnable": true,
     "etapa_procesal": "Monitoreo diario completado",
     "detalle": "Se revisaron los PDFs más recientes sin hallazgos fiscales urgentes hoy. Portal: https://tabasco.gob.mx/PeriodicoOficial",
-    "fecha_deteccion": "2026-12-02",
+    "fecha_deteccion": "2026-12-03",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "PO-DIR-Can-2026-12-02",
+    "id": "PO-DIR-Can-2026-12-03",
     "empresa": "PDFs Revisados sin Edictos Fiscales: Periódico Oficial de Quintana Roo",
     "rfc": "Consulta Estatal",
     "plaza": "Cancún",
@@ -51,7 +51,7 @@
     "impugnable": true,
     "etapa_procesal": "Monitoreo diario completado",
     "detalle": "Se revisaron los PDFs más recientes sin hallazgos fiscales urgentes hoy. Portal: http://po.segob.qroo.gob.mx/sitiopo/MicroPO.php",
-    "fecha_deteccion": "2026-12-02",
+    "fecha_deteccion": "2026-12-03",
     "telefono": "",
     "correo": ""
   }
