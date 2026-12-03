@@ -1,22 +1,100 @@
-import re
 import html
-import requests
+import re
+from datetime import datetime, timedelta
 from io import BytesIO
 from urllib.parse import urljoin
-from datetime import datetime
+
+import requests
+import urllib3
 from pypdf import PdfReader
+
 from mod_denue_inegi import buscar_contacto_denue
 
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 KEYWORDS_IMPUGNABLES = [
-    "edicto", "notificación por edictos", "oficio de observaciones",
-    "última acta parcial", "69-b", "presunto", "crédito fiscal",
-    "auditoría", "visita domiciliaria", "facultades de comprobación",
-    "resolución determinante", "requerimiento de pago", "inmovilización",
-    "secretaría de finanzas", "satq", "procedimiento administrativo de ejecución"
+    "edicto",
+    "notificación por edictos",
+    "oficio de observaciones",
+    "última acta parcial",
+    "ultima acta parcial",
+    "69-b",
+    "presunto",
+    "crédito fiscal",
+    "credito fiscal",
+    "auditoría",
+    "auditoria",
+    "visita domiciliaria",
+    "facultades de comprobación",
+    "resolución determinante",
+    "requerimiento de pago",
+    "inmovilización",
+    "secretaría de finanzas",
+    "satq",
+    "procedimiento administrativo de ejecución",
 ]
 
 KEYWORDS_FIRMES_EXCLUIR = [
-    "crédito firme", "sentencia definitiva", "causado estado", "condonado"
+    "crédito firme",
+    "credito firme",
+    "sentencia definitiva",
+    "causado estado",
+    "condonado",
+]
+
+KEYWORDS_SANCION_REGULATORIA = [
+    "clausura",
+    "clausuró",
+    "clausuro",
+    "clausuran",
+    "multa",
+    "multó",
+    "multan",
+    "suspensión",
+    "suspension",
+    "suspende",
+    "aseguramiento",
+    "asegura",
+    "sanción",
+    "sancion",
+    "inmoviliza",
+    "procedimiento administrativo",
+    "medida de seguridad",
+    "alerta sanitaria",
+]
+
+KEYWORDS_TABASCO = [
+    "tabasco",
+    "villahermosa",
+    "paraíso",
+    "paraiso",
+    "dos bocas",
+    "comalcalco",
+    "cárdenas",
+    "cardenas",
+    "macuspana",
+    "centla",
+    "huimanguillo",
+    "tenosique",
+]
+
+KEYWORDS_QROO = [
+    "quintana roo",
+    "q. roo",
+    "q roo",
+    "cancún",
+    "cancun",
+    "playa del carmen",
+    "tulum",
+    "cozumel",
+    "chetumal",
+    "bacalar",
+    "solidaridad",
+    "benito juárez",
+    "benito juarez",
+    "isla mujeres",
+    "puerto morelos",
+    "riviera maya",
 ]
 
 REGEX_RFC = re.compile(r"\b[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}\b")
@@ -26,19 +104,47 @@ FUENTES_PERIODICOS = [
         "plaza": "Villahermosa",
         "nombre": "Periódico Oficial de Tabasco",
         "url": "https://tabasco.gob.mx/PeriodicoOficial",
-        "entidad": "27"
+        "entidad": "27",
     },
     {
         "plaza": "Cancún",
         "nombre": "Periódico Oficial de Quintana Roo",
         "url": "http://po.segob.qroo.gob.mx/sitiopo/MicroPO.php",
-        "entidad": "23"
-    }
+        "entidad": "23",
+    },
 ]
 
+FUENTES_PRENSA_REGULATORIA = [
+    {
+        "organismo": "PROFEPA",
+        "url": "https://www.gob.mx/profepa/archivo/prensa",
+        "prefijo": "/profepa/prensa/",
+    },
+    {
+        "organismo": "ASEA",
+        "url": "https://www.gob.mx/asea/archivo/prensa",
+        "prefijo": "/asea/prensa/",
+    },
+    {
+        "organismo": "COFEPRIS",
+        "url": "https://www.gob.mx/cofepris/archivo/prensa",
+        "prefijo": "/cofepris/prensa/",
+    },
+]
+
+HEADERS_HTTP = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    )
+}
+
+
 def limpiar_html(raw: str) -> str:
-    sin_tags = re.sub(r"<[^>]+>", " ", raw)
+    sin_script = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw, flags=re.IGNORECASE | re.DOTALL)
+    sin_tags = re.sub(r"<[^>]+>", " ", sin_script)
     return re.sub(r"\s+", " ", html.unescape(sin_tags)).strip()
+
 
 def extraer_fragmento(texto: str, palabra: str, radio: int = 160) -> str:
     idx = texto.lower().find(palabra.lower())
@@ -48,16 +154,39 @@ def extraer_fragmento(texto: str, palabra: str, radio: int = 160) -> str:
     fin = min(len(texto), idx + radio)
     return "..." + texto[inicio:fin].strip() + "..."
 
+
 def extraer_empresa(texto: str) -> str:
-    m = re.search(r"([A-ZÁÉÍÓÚÑ0-9\s,\.&-]{4,60}\b(?:S\.?A\.?\s*DE\s*C\.?V\.?|S\.?\s*DE\s*R\.?L\.?\s*DE\s*C\.?V\.?|S\.?C\.?|S\.?A\.?P\.?I\.?))", texto)
+    m = re.search(
+        r"([A-ZÁÉÍÓÚÑ0-9\s,\.&-]{4,65}\b(?:S\.?A\.?\s*DE\s*C\.?V\.?|S\.?\s*DE\s*R\.?L\.?\s*DE\s*C\.?V\.?|S\.?C\.?|S\.?A\.?P\.?I\.?))",
+        texto,
+    )
     return m.group(1).strip() if m else ""
+
+
+def detectar_plaza_sureste(texto_lower: str) -> tuple:
+    if any(k in texto_lower for k in KEYWORDS_QROO):
+        return "Cancún", "23"
+    if any(k in texto_lower for k in KEYWORDS_TABASCO):
+        return "Villahermosa", "27"
+    return "", "00"
+
+
+def obtener_ultimos_dias_habiles(cantidad: int = 5) -> list:
+    """Devuelve hoy (si es hábil) y hasta 4 días hábiles previos para retroceder si el DOF de hoy aún no sale."""
+    dias = []
+    cursor = datetime.now()
+    while len(dias) < cantidad:
+        if cursor.weekday() < 5:  # 0=Lunes .. 4=Viernes
+            dias.append(cursor)
+        cursor -= timedelta(days=1)
+    return dias
+
 
 def analizar_pdf_remoto(url_pdf: str, plaza: str, nombre_po: str, entidad: str, fecha_hoy: str) -> list:
     resultados = []
-    headers = {"User-Agent": "Mozilla/5.0"}
     try:
-        r = requests.get(url_pdf, headers=headers, timeout=30, verify=False)
-        if r.status_code != 200 or b"%PDF" not in r.content[:20]:
+        r = requests.get(url_pdf, headers=HEADERS_HTTP, timeout=30, verify=False)
+        if r.status_code != 200 or b"%PDF" not in r.content[:32]:
             return []
         reader = PdfReader(BytesIO(r.content))
         max_paginas = min(len(reader.pages), 35)
@@ -90,7 +219,7 @@ def analizar_pdf_remoto(url_pdf: str, plaza: str, nombre_po: str, entidad: str, 
                 "detalle": f"Extracto PDF (Pág. {num_pag + 1}): {extracto} | PDF: {url_pdf}{dir_txt}",
                 "fecha_deteccion": fecha_hoy,
                 "telefono": contacto.get("telefono", ""),
-                "correo": contacto.get("correo", "")
+                "correo": contacto.get("correo", ""),
             })
             if len(resultados) >= 5:
                 break
@@ -98,83 +227,221 @@ def analizar_pdf_remoto(url_pdf: str, plaza: str, nombre_po: str, entidad: str, 
         print(f"[PDF {nombre_po}] Error leyendo {url_pdf}: {e}")
     return resultados
 
+
+def obtener_notas_dof(fecha_hoy: str) -> list:
+    """Lee la edición del DOF de hoy; si aún no se publica o no trae avisos fiscales, retrocede hasta 4 días hábiles."""
+    hallazgos = []
+    dias_habiles = obtener_ultimos_dias_habiles(5)  # Hoy + hasta 4 días hábiles atrás
+
+    for idx_dia, fecha_edicion in enumerate(dias_habiles):
+        fecha_str = fecha_edicion.strftime("%d/%m/%Y")
+        urls_indice = [
+            f"https://www.dof.gob.mx/index_113.php?year={fecha_edicion.year}&month={fecha_edicion.month:02d}&day={fecha_edicion.day:02d}"
+        ]
+        if idx_dia == 0:
+            urls_indice.insert(0, "https://www.dof.gob.mx/index.php")
+
+        enlaces = []
+        for url_idx in urls_indice:
+            try:
+                resp = requests.get(url_idx, headers=HEADERS_HTTP, timeout=30, verify=False)
+                if resp.status_code == 200:
+                    encontrados = re.findall(
+                        r'<a[^>]+href="([^"]*nota_detalle\.php\?codigo=\d+[^"]*)"[^>]*>(.*?)</a>',
+                        resp.text,
+                        re.IGNORECASE | re.DOTALL,
+                    )
+                    if encontrados:
+                        enlaces = encontrados
+                        print(f"[DOF] Edición {fecha_str}: {len(enlaces)} notas encontradas ({url_idx}).")
+                        break
+            except Exception as e:
+                print(f"[DOF] Error consultando {url_idx}: {e}")
+
+        if not enlaces:
+            print(f"[DOF] Sin edición publicada para {fecha_str}, retrocediendo al día hábil anterior...")
+            continue
+
+        vistos = set()
+        for href, raw_titulo in enlaces:
+            titulo = limpiar_html(raw_titulo)
+            t_low = titulo.lower()
+            if not titulo or titulo in vistos:
+                continue
+            if not any(
+                k in t_low
+                for k in [
+                    "sat",
+                    "hacienda",
+                    "edicto",
+                    "69-b",
+                    "fiscal",
+                    "tributaria",
+                    "imss",
+                    "infonavit",
+                    "aviso",
+                    "tabasco",
+                    "quintana roo",
+                    "resolución",
+                    "resolucion",
+                    "oficio",
+                ]
+            ):
+                continue
+            vistos.add(titulo)
+            link = urljoin("https://www.dof.gob.mx/", href)
+
+            cuerpo = titulo
+            try:
+                r_nota = requests.get(link, headers=HEADERS_HTTP, timeout=20, verify=False)
+                if r_nota.status_code == 200:
+                    cuerpo = limpiar_html(r_nota.text)
+            except Exception:
+                pass
+
+            c_low = cuerpo.lower()
+            hits = [k for k in KEYWORDS_IMPUGNABLES if k in c_low]
+            if not hits:
+                # Permite notas cuyo título sea claramente fiscal/SAT/edicto aunque el cuerpo esté en tabla
+                if not any(k in t_low for k in ["edicto", "69-b", "fiscal", "tributaria", "sat"]):
+                    continue
+                hits = ["aviso fiscal"]
+
+            if any(f in c_low for f in KEYWORDS_FIRMES_EXCLUIR) and "69-b" not in c_low and "edicto" not in c_low:
+                continue
+
+            rfcs = REGEX_RFC.findall(cuerpo)
+            empresa = extraer_empresa(cuerpo) or titulo[:110]
+            plaza_reg, entidad = detectar_plaza_sureste(c_low)
+            plaza = plaza_reg if plaza_reg else "Nacional (DOF)"
+            contacto = buscar_contacto_denue(empresa, entidad) if entidad != "00" else {}
+            extracto = extraer_fragmento(cuerpo, hits[0])
+            dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
+
+            hallazgos.append({
+                "id": f"DOF-{abs(hash(link)) % 1000000}",
+                "empresa": empresa,
+                "rfc": rfcs[0] if rfcs else f"DOF {fecha_str}",
+                "plaza": plaza,
+                "fuente": "DOF / Periódicos Oficiales",
+                "urgencia": "Alta" if entidad != "00" or "69-b" in c_low or "edicto" in c_low else "Media",
+                "impugnable": True,
+                "etapa_procesal": f"Impugnable · DOF {fecha_str} ({hits[0]})",
+                "detalle": f"Edición DOF {fecha_str}: {extracto} | Ver nota: {link}{dir_txt}",
+                "fecha_deteccion": fecha_hoy,
+                "telefono": contacto.get("telefono", ""),
+                "correo": contacto.get("correo", ""),
+            })
+            if len(hallazgos) >= 12:
+                break
+
+        if hallazgos:
+            break
+
+    return hallazgos
+
+
+def obtener_comunicados_regulatorios(fecha_hoy: str) -> list:
+    """Lee comunicados recientes de PROFEPA, ASEA y COFEPRIS filtrando clausuras, multas o suspensiones en Tabasco y Q. Roo."""
+    hallazgos = []
+    denue_usos = 0
+
+    for fuente in FUENTES_PRENSA_REGULATORIA:
+        organismo = fuente["organismo"]
+        try:
+            print(f"[{organismo}] Revisando comunicados de prensa recientes...")
+            resp = requests.get(fuente["url"], headers=HEADERS_HTTP, timeout=25, verify=False)
+            if resp.status_code != 200:
+                continue
+
+            # Extrae enlaces a comunicados recientes en gob.mx
+            patron_links = re.compile(
+                r'href="([^"]*(?:' + re.escape(fuente["prefijo"]) + r'|/' + organismo.lower() + r'/articulos/)[^"]+)"',
+                re.IGNORECASE,
+            )
+            urls_raw = patron_links.findall(resp.text)
+            urls_unicas = []
+            for u in urls_raw:
+                full_url = urljoin("https://www.gob.mx", u.split("#")[0])
+                if full_url not in urls_unicas and not full_url.endswith("/prensa") and not full_url.endswith("/prensa/"):
+                    urls_unicas.append(full_url)
+
+            # Revisa hasta los 15 comunicados más recientes por organismo
+            for link in urls_unicas[:15]:
+                try:
+                    r_com = requests.get(link, headers=HEADERS_HTTP, timeout=20, verify=False)
+                    if r_com.status_code != 200:
+                        continue
+                    html_com = r_com.text
+                    m_title = re.search(r"<h1[^>]*>(.*?)</h1>", html_com, re.IGNORECASE | re.DOTALL)
+                    titulo = limpiar_html(m_title.group(1)) if m_title else f"Comunicado {organismo}"
+                    cuerpo = limpiar_html(html_com)
+                    texto_eval = f"{titulo} {cuerpo}".lower()
+
+                    plaza, entidad = detectar_plaza_sureste(texto_eval)
+                    if not plaza:
+                        continue
+
+                    sanciones = [k for k in KEYWORDS_SANCION_REGULATORIA if k in texto_eval]
+                    if not sanciones:
+                        continue
+
+                    empresa = extraer_empresa(f"{titulo} {cuerpo}") or f"{organismo}: {titulo[:95]}"
+                    contacto = {}
+                    if denue_usos < 6 and not empresa.startswith(f"{organismo}:"):
+                        denue_usos += 1
+                        contacto = buscar_contacto_denue(empresa, entidad)
+
+                    extracto = extraer_fragmento(cuerpo, sanciones[0], radio=180)
+                    dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
+
+                    hallazgos.append({
+                        "id": f"REG-{organismo}-{abs(hash(link)) % 1000000}",
+                        "empresa": empresa,
+                        "rfc": f"Boletín {organismo}",
+                        "plaza": plaza,
+                        "fuente": "DOF / Periódicos Oficiales",
+                        "urgencia": "Alta",
+                        "impugnable": True,
+                        "etapa_procesal": f"Impugnable · {organismo} ({sanciones[0].capitalize()})",
+                        "detalle": (
+                            f"{organismo} ({plaza}): {titulo}. {extracto} | "
+                            f"Comunicado: {link}{dir_txt}"
+                        ),
+                        "fecha_deteccion": fecha_hoy,
+                        "telefono": contacto.get("telefono", ""),
+                        "correo": contacto.get("correo", ""),
+                    })
+                    if len([h for h in hallazgos if h["id"].startswith(f"REG-{organismo}-")]) >= 5:
+                        break
+                except Exception:
+                    continue
+        except Exception as e:
+            print(f"[{organismo}] Error revisando prensa: {e}")
+
+    print(f"[Regulatorios PROFEPA/ASEA/COFEPRIS] {len(hallazgos)} sanciones/clausuras detectadas en Tab/Q.Roo.")
+    return hallazgos
+
+
 def obtener_avisos_dof_periodicos() -> list:
     hallazgos = []
     fecha_hoy = datetime.now().strftime("%Y-%m-%d")
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
-    # 1. Diario Oficial de la Federación: entra al contenido real de cada nota fiscal/edicto
-    try:
-        print("[DOF] Revisando edición y contenido de notas fiscales...")
-        resp = requests.get("https://www.dof.gob.mx/index.php", headers=headers, timeout=30)
-        if resp.status_code == 200:
-            enlaces = re.findall(r'<a[^>]+href="([^"]*nota_detalle\.php\?codigo=\d+[^"]*)"[^>]*>(.*?)</a>', resp.text, re.IGNORECASE | re.DOTALL)
-            vistos = set()
-            for href, raw_titulo in enlaces:
-                titulo = limpiar_html(raw_titulo)
-                t_low = titulo.lower()
-                if not titulo or titulo in vistos:
-                    continue
-                if not any(k in t_low for k in ["sat", "hacienda", "edicto", "69-b", "fiscal", "tributaria", "imss", "infonavit", "aviso", "tabasco", "quintana roo"]):
-                    continue
-                vistos.add(titulo)
-                link = urljoin("https://www.dof.gob.mx/", href)
+    # 1. Diario Oficial de la Federación (con retroceso hasta 4 días hábiles)
+    hallazgos.extend(obtener_notas_dof(fecha_hoy))
 
-                # Entra a leer el cuerpo real de la publicación del DOF
-                cuerpo = titulo
-                try:
-                    r_nota = requests.get(link, headers=headers, timeout=20)
-                    if r_nota.status_code == 200:
-                        cuerpo = limpiar_html(r_nota.text)
-                except Exception:
-                    pass
-
-                c_low = cuerpo.lower()
-                hits = [k for k in KEYWORDS_IMPUGNABLES if k in c_low]
-                if not hits:
-                    continue
-                if any(f in c_low for f in KEYWORDS_FIRMES_EXCLUIR) and "69-b" not in c_low and "edicto" not in c_low:
-                    continue
-
-                rfcs = REGEX_RFC.findall(cuerpo)
-                empresa = extraer_empresa(cuerpo) or titulo[:90]
-                plaza = "Cancún" if any(k in c_low for k in ["quintana roo", "cancún", "cancun", "chetumal", "playa del carmen"]) else (
-                    "Villahermosa" if any(k in c_low for k in ["tabasco", "villahermosa", "paraíso", "comalcalco"]) else "Nacional (DOF)"
-                )
-                entidad = "23" if plaza == "Cancún" else ("27" if plaza == "Villahermosa" else "00")
-                contacto = buscar_contacto_denue(empresa, entidad) if entidad != "00" else {}
-                extracto = extraer_fragmento(cuerpo, hits[0])
-                dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
-
-                hallazgos.append({
-                    "id": f"DOF-{abs(hash(link)) % 1000000}",
-                    "empresa": empresa,
-                    "rfc": rfcs[0] if rfcs else "Publicación DOF",
-                    "plaza": plaza,
-                    "fuente": "DOF / Periódicos Oficiales",
-                    "urgencia": "Alta" if entidad != "00" or "69-b" in c_low or "edicto" in c_low else "Media",
-                    "impugnable": True,
-                    "etapa_procesal": f"Impugnable · DOF ({hits[0]})",
-                    "detalle": f"Extracto DOF: {extracto} | Ver nota: {link}{dir_txt}",
-                    "fecha_deteccion": fecha_hoy,
-                    "telefono": contacto.get("telefono", ""),
-                    "correo": contacto.get("correo", "")
-                })
-                if len(hallazgos) >= 15:
-                    break
-    except Exception as e:
-        print(f"[DOF] Error: {e}")
-
-    # 2. Periódicos Oficiales de Tabasco y Quintana Roo: descarga y analiza los PDFs más recientes
+    # 2. Periódicos Oficiales de Tabasco y Quintana Roo: descarga y analiza los últimos 3 PDFs
     for po in FUENTES_PERIODICOS:
         hallazgos_po = []
         try:
-            r = requests.get(po["url"], headers=headers, timeout=20, verify=False)
+            r = requests.get(po["url"], headers=HEADERS_HTTP, timeout=25, verify=False)
             if r.status_code == 200:
                 pdfs = re.findall(r'href="([^"]+\.pdf[^"]*)"', r.text, re.IGNORECASE)
                 pdfs_unicos = list(dict.fromkeys([urljoin(po["url"], p) for p in pdfs]))[:3]
                 for pdf_url in pdfs_unicos:
-                    hallazgos_po.extend(analizar_pdf_remoto(pdf_url, po["plaza"], po["nombre"], po["entidad"], fecha_hoy))
+                    hallazgos_po.extend(
+                        analizar_pdf_remoto(pdf_url, po["plaza"], po["nombre"], po["entidad"], fecha_hoy)
+                    )
         except Exception as e:
             print(f"[{po['nombre']}] Error: {e}")
 
@@ -190,11 +457,14 @@ def obtener_avisos_dof_periodicos() -> list:
                 "urgencia": "Media",
                 "impugnable": True,
                 "etapa_procesal": "Monitoreo diario completado",
-                "detalle": f"Se revisaron los PDFs más recientes sin hallazgos fiscales urgentes hoy. Portal: {po['url']}",
+                "detalle": f"Se revisaron los últimos 3 PDFs sin hallazgos fiscales urgentes hoy. Portal: {po['url']}",
                 "fecha_deteccion": fecha_hoy,
                 "telefono": "",
-                "correo": ""
+                "correo": "",
             })
 
-    print(f"[DOF/PO] {len(hallazgos)} registros obtenidos.")
+    # 3. Comunicados recientes de PROFEPA, ASEA y COFEPRIS en Tabasco y Quintana Roo
+    hallazgos.extend(obtener_comunicados_regulatorios(fecha_hoy))
+
+    print(f"[DOF/PO/Regulatorios] {len(hallazgos)} registros obtenidos.")
     return hallazgos

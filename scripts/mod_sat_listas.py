@@ -1,145 +1,354 @@
+import re
+from datetime import datetime
+from io import StringIO
+from pathlib import Path
+
 import pandas as pd
 import requests
-from io import StringIO
-from datetime import datetime, timedelta
-from pathlib import Path
+import urllib3
+
 from mod_denue_inegi import buscar_contacto_denue
 
-URL_69B = "http://omawww.sat.gob.mx/cifras_sat/Documents/Listado_Completo_69-B.csv"
-URL_EXIGIBLES = "http://omawww.sat.gob.mx/cifras_sat/Documents/Exigibles.csv"
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-REGEX_TABASCO = "TABASCO|TABASQUE|VILLAHERMOSA|PARAISO|COMALCALCO|CARDENAS|MACUSPANA|TENOSIQUE|BALANCAN|OLMECA|CHONTALPA"
-REGEX_QROO = "QUINTANA|Q\\.\\s*ROO|Q\\sROO|CANCUN|CANCÚN|PLAYA DEL CARMEN|RIVIERA|CARIBE|CHETUMAL|COZUMEL|TULUM|ISLA MUJERES|MAYA"
-REGEX_SURESTE = f"{REGEX_TABASCO}|{REGEX_QROO}|SURESTE|PENINSULA|GOLFO"
+URLS_69B = [
+    "https://omawww.sat.gob.mx/cifras_sat/Documents/Listado_Completo_69-B.csv",
+    "http://omawww.sat.gob.mx/cifras_sat/Documents/Listado_Completo_69-B.csv",
+]
 
-def descargar_csv(url: str, skiprows: int = 0) -> pd.DataFrame:
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-    resp = requests.get(url, headers=headers, timeout=45)
-    resp.raise_for_status()
-    contenido = resp.content.decode("latin-1", errors="ignore")
-    df = pd.read_csv(StringIO(contenido), skiprows=skiprows)
+URLS_EXIGIBLES = [
+    "https://omawww.sat.gob.mx/cifras_sat/Documents/Exigibles.csv",
+    "http://omawww.sat.gob.mx/cifras_sat/Documents/Exigibles.csv",
+]
+
+REGEX_TABASCO = (
+    r"TABASCO|TABASQUE|VILLAHERMOSA|PARAISO|PARAÍSO|COMALCALCO|"
+    r"CARDENAS|CÁRDENAS|MACUSPANA|TENOSIQUE|BALANCAN|BALANCÁN|OLMECA|CHONTALPA|CENTLA|HUIMANGUILLO"
+)
+REGEX_QROO = (
+    r"QUINTANA|Q\.\s*ROO|Q\s+ROO|CANCUN|CANCÚN|PLAYA DEL CARMEN|"
+    r"RIVIERA|CARIBE|CHETUMAL|COZUMEL|TULUM|ISLA MUJERES|MAYA|SOLIDARIDAD|PUERTO MORELOS|BACALAR"
+)
+REGEX_SURESTE = f"{REGEX_TABASCO}|{REGEX_QROO}|SURESTE|PENINSULA|PENÍNSULA|GOLFO"
+
+REGEX_FECHA_DMY = re.compile(r"(\d{1,2})[/-](\d{1,2})[/-](\d{4})")
+REGEX_FECHA_YMD = re.compile(r"(\d{4})[/-](\d{1,2})[/-](\d{1,2})")
+
+MAX_DENUE_CALLS = 20
+
+
+def descargar_csv_dinamico(urls: list) -> pd.DataFrame:
+    """Descarga un CSV del SAT con respaldo https/http y detecta dinámicamente la fila de encabezado buscando 'RFC'."""
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        )
+    }
+    ultimo_error = None
+    contenido = None
+
+    for url in urls:
+        try:
+            resp = requests.get(url, headers=headers, timeout=60, verify=False)
+            resp.raise_for_status()
+            raw_bytes = resp.content
+            try:
+                contenido = raw_bytes.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                contenido = raw_bytes.decode("latin-1", errors="ignore")
+            if contenido and len(contenido.strip()) > 50:
+                print(f"[SAT] Descargado correctamente desde {url}")
+                break
+        except Exception as e:
+            ultimo_error = e
+            print(f"[SAT] Falló descarga desde {url}: {e}")
+
+    if not contenido:
+        raise RuntimeError(f"No se pudo descargar el archivo SAT: {ultimo_error}")
+
+    lineas = contenido.splitlines()
+    fila_encabezado = 0
+    for i, linea in enumerate(lineas[:25]):
+        if re.search(r"(^|[,;\t\"'\s])RFC([,;\t\"'\s]|$)", linea, re.IGNORECASE):
+            fila_encabezado = i
+            break
+
+    df = pd.read_csv(
+        StringIO(contenido),
+        skiprows=fila_encabezado,
+        dtype=str,
+        on_bad_lines="skip",
+        keep_default_na=False,
+    )
     df.columns = [str(c).strip() for c in df.columns]
     return df
 
+
+def extraer_fecha_orden(texto: str) -> datetime:
+    """Extrae fecha DD/MM/AAAA (o AAAA-MM-DD) mediante regex para ordenar sin descartar filas."""
+    s = str(texto or "").strip()
+    if not s:
+        return datetime(1900, 1, 1)
+
+    m = REGEX_FECHA_DMY.search(s)
+    if m:
+        dia, mes, anio = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        try:
+            return datetime(anio, mes, dia)
+        except ValueError:
+            try:
+                return datetime(anio, dia, mes)
+            except ValueError:
+                return datetime(1900, 1, 1)
+
+    m_iso = REGEX_FECHA_YMD.search(s)
+    if m_iso:
+        anio, mes, dia = int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3))
+        try:
+            return datetime(anio, mes, dia)
+        except ValueError:
+            return datetime(1900, 1, 1)
+
+    return datetime(1900, 1, 1)
+
+
+def extraer_texto_fecha(texto: str) -> str:
+    """Devuelve la fecha DD/MM/AAAA encontrada en el texto o el texto limpio si no hay coincidencia."""
+    s = str(texto or "").strip()
+    if not s or s.lower() == "nan":
+        return "N/D"
+    m = REGEX_FECHA_DMY.search(s)
+    if m:
+        return f"{int(m.group(1)):02d}/{int(m.group(2)):02d}/{m.group(3)}"
+    return s
+
+
 def asignar_plaza(texto: str) -> tuple:
-    t = str(texto).upper()
-    if any(k in t for k in ["QUINTANA", "Q. ROO", "Q ROO", "CANCUN", "CANCÚN", "PLAYA", "RIVIERA", "CARIBE", "CHETUMAL", "COZUMEL", "TULUM", "MAYA"]):
+    t = str(texto or "").upper()
+    if re.search(REGEX_QROO, t, re.IGNORECASE):
         return "Cancún", "23"
-    return "Villahermosa", "27"
+    if re.search(REGEX_TABASCO, t, re.IGNORECASE):
+        return "Villahermosa", "27"
+    if re.search(r"SURESTE|PENINSULA|PENÍNSULA|GOLFO", t, re.IGNORECASE):
+        return "Villahermosa", "27"
+    return "Nacional (Vigilancia EDOS)", "00"
+
+
+def buscar_columna(columnas: list, patrones: list, fallback_idx: int = -1) -> str:
+    for patron in patrones:
+        for c in columnas:
+            if re.search(patron, c, re.IGNORECASE):
+                return c
+    if 0 <= fallback_idx < len(columnas):
+        return columnas[fallback_idx]
+    return ""
+
 
 def obtener_datos_sat(ruta_public_data: Path) -> list:
     prospectos = []
-    hoy = datetime.now()
-    fecha_hoy = hoy.strftime("%Y-%m-%d")
-    limite_reciente = hoy - timedelta(days=180) # Solo últimos 6 meses
+    fecha_hoy = datetime.now().strftime("%Y-%m-%d")
+    denue_calls = 0
 
-    # 1. Lista 69-B (Catálogo completo + Presuntos RECIENTES)
+    def enriquecer_denue(nombre_empresa: str, entidad: str) -> dict:
+        nonlocal denue_calls
+        if denue_calls >= MAX_DENUE_CALLS or not nombre_empresa:
+            return {}
+        denue_calls += 1
+        return buscar_contacto_denue(nombre_empresa, entidad)
+
+    # 1. Lista 69-B: Catálogo completo + 25 Presuntos más recientes
     try:
         print("[SAT] Descargando Lista 69-B...")
-        df_69b = descargar_csv(URL_69B, skiprows=2)
-        col_rfc = [c for c in df_69b.columns if "RFC" in c.upper()][0]
-        col_nom = [c for c in df_69b.columns if "NOMBRE" in c.upper()][0]
-        col_sit = [c for c in df_69b.columns if "SITUACI" in c.upper()][0]
-        col_oficio = df_69b.columns[4] if len(df_69b.columns) > 4 else ""
-        col_pub_sat = df_69b.columns[5] if len(df_69b.columns) > 5 else ""
-        col_pub_dof = df_69b.columns[7] if len(df_69b.columns) > 7 else ""
+        df_69b = descargar_csv_dinamico(URLS_69B)
+        cols = list(df_69b.columns)
 
-        catalogo = df_69b[[col_rfc, col_nom, col_sit, col_oficio]].fillna("")
+        col_rfc = buscar_columna(cols, [r"\bRFC\b"], 1)
+        col_nom = buscar_columna(cols, [r"NOMBRE", r"RAZ[ÓO]N"], 2)
+        col_sit = buscar_columna(cols, [r"SITUACI"], 3)
+        col_oficio = buscar_columna(cols, [r"OFICIO.*PRESUNCI", r"PRESUNCI.*OFICIO", r"OFICIO"], 4)
+        col_pub_sat = buscar_columna(
+            cols,
+            [r"PUBLICACI.*P[ÁA]GINA.*SAT.*PRESUNT", r"P[ÁA]GINA.*SAT", r"PUBLICACI.*SAT"],
+            5,
+        )
+        col_pub_dof = buscar_columna(
+            cols,
+            [r"PUBLICACI.*DOF.*PRESUNT", r"\bDOF\b"],
+            7,
+        )
+
+        # Guardar catálogo completo lista_69b.json para el verificador público
+        catalogo_cols = [col_rfc, col_nom, col_sit]
+        if col_oficio:
+            catalogo_cols.append(col_oficio)
+        catalogo = df_69b[catalogo_cols].copy()
+        if len(catalogo_cols) == 3:
+            catalogo["fecha"] = ""
         catalogo.columns = ["rfc", "nombre", "situacion", "fecha"]
-        catalogo.to_json(ruta_public_data / "lista_69b.json", orient="records", force_ascii=False)
+        catalogo = catalogo[catalogo["rfc"].str.strip() != ""]
+        catalogo.to_json(
+            ruta_public_data / "lista_69b.json",
+            orient="records",
+            force_ascii=False,
+        )
+        print(f"[SAT 69-B] Catálogo guardado con {len(catalogo)} registros.")
 
-        presuntos = df_69b[df_69b[col_sit].str.contains("Presunto", case=False, na=False)].copy()
-        if col_pub_sat:
-            presuntos["_dt"] = pd.to_datetime(presuntos[col_pub_sat], dayfirst=True, errors="coerce")
-            presuntos = presuntos[presuntos["_dt"] >= limite_reciente].sort_values(by="_dt", ascending=False)
+        presuntos = df_69b[
+            df_69b[col_sit].str.contains("Presunto", case=False, na=False)
+        ].copy()
 
-        # Prioriza empresas del Sureste; si hay pocas recientes, incluye las más nuevas a nivel nacional para cruce DENUE en Tab/Q.Roo
-        regionales = presuntos[presuntos[col_nom].str.contains(REGEX_SURESTE, case=False, na=False)].head(25)
-        nacionales_recientes = presuntos.head(25)
-        seleccion = pd.concat([regionales, nacionales_recientes]).drop_duplicates(subset=[col_rfc]).head(30)
+        # Extraer fecha más reciente entre Pub. SAT, Oficio y DOF sin descartar ninguna fila
+        def fecha_fila_69b(row) -> datetime:
+            candidatos = [
+                extraer_fecha_orden(row[col_pub_sat]) if col_pub_sat else datetime(1900, 1, 1),
+                extraer_fecha_orden(row[col_oficio]) if col_oficio else datetime(1900, 1, 1),
+                extraer_fecha_orden(row[col_pub_dof]) if col_pub_dof else datetime(1900, 1, 1),
+            ]
+            return max(candidatos)
 
-        for idx, row in seleccion.iterrows():
-            nombre = str(row[col_nom]).strip()
-            es_regional = bool(pd.Series([nombre]).str.contains(REGEX_SURESTE, case=False, na=False).iloc[0])
-            plaza, entidad = asignar_plaza(nombre) if es_regional else ("Nacional (Revisar plaza)", "00")
+        if not presuntos.empty:
+            presuntos["_dt"] = presuntos.apply(fecha_fila_69b, axis=1)
+            presuntos["_es_sureste"] = presuntos[col_nom].str.contains(
+                REGEX_SURESTE, case=False, na=False, regex=True
+            )
+            presuntos = presuntos.sort_values(by="_dt", ascending=False)
 
-            contacto = buscar_contacto_denue(nombre, entidad)
-            if not es_regional and not contacto:
-                # Verifica si existe en Tabasco (27) o Quintana Roo (23) aunque su nombre no diga el estado
-                contacto_tab = buscar_contacto_denue(nombre, "27")
-                contacto_qroo = buscar_contacto_denue(nombre, "23") if not contacto_tab else {}
-                if contacto_tab:
-                    plaza, contacto = "Villahermosa", contacto_tab
-                elif contacto_qroo:
-                    plaza, contacto = "Cancún", contacto_qroo
-                else:
-                    continue # Descarta empresas de otros estados
+            regionales = presuntos[presuntos["_es_sureste"]].head(15)
+            nacionales = presuntos[~presuntos["_es_sureste"]].head(25)
+            seleccion_69b = (
+                pd.concat([regionales, nacionales])
+                .drop_duplicates(subset=[col_rfc])
+                .head(25)
+            )
 
-            oficio = str(row[col_oficio]).strip() if col_oficio else "N/D"
-            pub_sat = str(row[col_pub_sat]).strip() if col_pub_sat else "N/D"
-            pub_dof = str(row[col_pub_dof]).strip() if col_pub_dof else "Pendiente"
-            dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
+            for idx, row in seleccion_69b.iterrows():
+                rfc = str(row[col_rfc]).strip()
+                nombre = str(row[col_nom]).strip()
+                if not rfc or not nombre:
+                    continue
 
-            prospectos.append({
-                "id": f"69B-{row[col_rfc]}-{idx}",
-                "empresa": nombre,
-                "rfc": str(row[col_rfc]).strip(),
-                "plaza": plaza,
-                "fuente": "69-B Presunto",
-                "urgencia": "Alta",
-                "impugnable": True,
-                "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)",
-                "detalle": f"PRESUNTO EFOS RECIENTE. Oficio: {oficio} | Pub. SAT: {pub_sat} | DOF: {pub_dof}{dir_txt}",
-                "fecha_deteccion": fecha_hoy,
-                "telefono": contacto.get("telefono", ""),
-                "correo": contacto.get("correo", "")
-            })
+                es_regional = bool(row["_es_sureste"])
+                plaza, entidad = asignar_plaza(nombre)
+                contacto = {}
+                if es_regional:
+                    contacto = enriquecer_denue(nombre, entidad)
+
+                oficio = str(row[col_oficio]).strip() if col_oficio else "N/D"
+                pub_sat = extraer_texto_fecha(row[col_pub_sat]) if col_pub_sat else "N/D"
+                pub_dof = extraer_texto_fecha(row[col_pub_dof]) if col_pub_dof else "Pendiente"
+                dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
+                etiqueta_alcance = (
+                    "PRESUNTO EFOS REGIONAL (15 días hábiles para desvirtuar)."
+                    if es_regional
+                    else "PRESUNTO EFOS NACIONAL RECIENTE (Vigilancia EDOS / clientes Sureste)."
+                )
+
+                prospectos.append({
+                    "id": f"69B-{rfc}-{idx}",
+                    "empresa": nombre,
+                    "rfc": rfc,
+                    "plaza": plaza,
+                    "fuente": "69-B Presunto",
+                    "urgencia": "Alta",
+                    "impugnable": True,
+                    "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)",
+                    "detalle": (
+                        f"{etiqueta_alcance} Oficio: {oficio or 'N/D'} | "
+                        f"Pub. SAT: {pub_sat} | DOF: {pub_dof}{dir_txt}"
+                    ),
+                    "fecha_deteccion": fecha_hoy,
+                    "telefono": contacto.get("telefono", ""),
+                    "correo": contacto.get("correo", ""),
+                })
+            print(f"[SAT 69-B] {len(seleccion_69b)} Presuntos 69-B agregados.")
     except Exception as e:
         print(f"[SAT 69-B] Error: {e}")
 
-    # 2. Art. 69 Créditos Exigibles (SOLO recientes de últimos 180 días en Tabasco y Q. Roo)
+    # 2. Art. 69 Créditos Exigibles: 20 más recientes de Tabasco y Quintana Roo
     try:
         print("[SAT] Descargando Créditos Exigibles (Art. 69)...")
-        df_exig = descargar_csv(URL_EXIGIBLES, skiprows=0)
-        col_rfc = [c for c in df_exig.columns if "RFC" in c.upper()][0]
-        col_nom = [c for c in df_exig.columns if "RAZON" in c.upper() or "NOMBRE" in c.upper()][0]
-        cols_ent = [c for c in df_exig.columns if "ENTIDAD" in c.upper()]
-        cols_fecha = [c for c in df_exig.columns if "FECHA" in c.upper() or "PUBLICA" in c.upper()]
+        df_exig = descargar_csv_dinamico(URLS_EXIGIBLES)
+        cols = list(df_exig.columns)
 
-        if cols_ent:
-            exigibles = df_exig[df_exig[cols_ent[0]].astype(str).str.contains("TABASCO|QUINTANA", case=False, na=False)].copy()
+        col_rfc = buscar_columna(cols, [r"\bRFC\b"], 0)
+        col_nom = buscar_columna(cols, [r"RAZ[ÓO]N", r"NOMBRE"], 1)
+        col_ent = buscar_columna(cols, [r"ENTIDAD", r"ESTADO"], -1)
+        col_fecha = buscar_columna(cols, [r"FECHA", r"PUBLICA"], -1)
+
+        if col_ent:
+            exigibles = df_exig[
+                df_exig[col_ent].astype(str).str.contains(
+                    r"TABASCO|QUINTANA", case=False, na=False, regex=True
+                )
+            ].copy()
         else:
-            exigibles = df_exig[df_exig[col_nom].str.contains(REGEX_SURESTE, case=False, na=False)].copy()
+            exigibles = df_exig[
+                df_exig[col_nom].astype(str).str.contains(
+                    REGEX_SURESTE, case=False, na=False, regex=True
+                )
+            ].copy()
 
-        if cols_fecha:
-            exigibles["_dt"] = pd.to_datetime(exigibles[cols_fecha[0]], dayfirst=True, errors="coerce")
-            exigibles = exigibles.sort_values(by="_dt", ascending=False)
-            recientes = exigibles[exigibles["_dt"] >= limite_reciente]
-            # Si hay recientes en los últimos 6 meses usa esos; si no, máximo últimos 12 meses (nunca 2015-2024)
-            exigibles = recientes if len(recientes) > 0 else exigibles[exigibles["_dt"] >= (hoy - timedelta(days=365))]
+        if not exigibles.empty:
+            if col_fecha:
+                exigibles["_dt"] = exigibles[col_fecha].apply(extraer_fecha_orden)
+            else:
+                # Si no hay columna de fecha explícita, buscar fecha en toda la fila
+                exigibles["_dt"] = exigibles.apply(
+                    lambda r: extraer_fecha_orden(" ".join(r.astype(str).tolist())),
+                    axis=1,
+                )
 
-        for idx, row in exigibles.head(25).iterrows():
-            nombre = str(row[col_nom]).strip()
-            texto_zona = f"{nombre} {row[cols_ent[0]]}" if cols_ent else nombre
-            plaza, entidad = asignar_plaza(texto_zona)
-            contacto = buscar_contacto_denue(nombre, entidad)
-            fecha_pub = str(row[cols_fecha[0]]).strip() if cols_fecha else "Reciente"
-            dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
+            exigibles = (
+                exigibles.sort_values(by="_dt", ascending=False)
+                .drop_duplicates(subset=[col_rfc])
+                .head(20)
+            )
 
-            prospectos.append({
-                "id": f"ART69-{row[col_rfc]}-{idx}",
-                "empresa": nombre,
-                "rfc": str(row[col_rfc]).strip(),
-                "plaza": plaza,
-                "fuente": "Art. 69 Exigible",
-                "urgencia": "Alta",
-                "impugnable": False,
-                "etapa_procesal": "Crédito reciente · Revisar notificación / PAE",
-                "detalle": f"Crédito fiscal exigible reciente (Art. 69 CFF). Pub: {fecha_pub}. Revisar legalidad de notificación{dir_txt}",
-                "fecha_deteccion": fecha_hoy,
-                "telefono": contacto.get("telefono", ""),
-                "correo": contacto.get("correo", "")
-            })
+            for idx, row in exigibles.iterrows():
+                rfc = str(row[col_rfc]).strip()
+                nombre = str(row[col_nom]).strip()
+                if not rfc or not nombre:
+                    continue
+
+                texto_zona = f"{nombre} {row[col_ent]}" if col_ent else nombre
+                plaza, entidad = asignar_plaza(texto_zona)
+                if entidad == "00":
+                    plaza, entidad = "Villahermosa", "27"
+
+                contacto = enriquecer_denue(nombre, entidad)
+                fecha_pub = (
+                    extraer_texto_fecha(row[col_fecha])
+                    if col_fecha
+                    else (
+                        row["_dt"].strftime("%d/%m/%Y")
+                        if row["_dt"].year > 1900
+                        else "N/D"
+                    )
+                )
+                dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
+
+                prospectos.append({
+                    "id": f"ART69-{rfc}-{idx}",
+                    "empresa": nombre,
+                    "rfc": rfc,
+                    "plaza": plaza,
+                    "fuente": "Art. 69 Exigible",
+                    "urgencia": "Alta",
+                    "impugnable": False,
+                    "etapa_procesal": "En cobro / Revisar notificación PAE",
+                    "detalle": (
+                        f"Crédito fiscal exigible (Art. 69 CFF). Pub: {fecha_pub}. "
+                        f"Revisar legalidad de notificación y riesgo de embargo/PAE{dir_txt}"
+                    ),
+                    "fecha_deteccion": fecha_hoy,
+                    "telefono": contacto.get("telefono", ""),
+                    "correo": contacto.get("correo", ""),
+                })
+            print(
+                f"[SAT Art. 69] {len(exigibles)} créditos exigibles de Tabasco/Q. Roo agregados "
+                f"(consultas DENUE usadas: {denue_calls}/{MAX_DENUE_CALLS})."
+            )
     except Exception as e:
         print(f"[SAT Art. 69] Error: {e}")
 

@@ -1,11 +1,12 @@
 import json
-import pandas as pd
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
-from mod_sat_listas import obtener_datos_sat
-from mod_estrados import monitorear_estrados
+import pandas as pd
+
 from mod_dof_periodicos import obtener_avisos_dof_periodicos
+from mod_estrados import monitorear_estrados
+from mod_sat_listas import obtener_datos_sat
 
 
 def normalizar_etapa_impugnable(prospecto: dict) -> dict:
@@ -34,7 +35,7 @@ def normalizar_etapa_impugnable(prospecto: dict) -> dict:
         prospecto["impugnable"] = False
         prospecto.setdefault(
             "etapa_procesal",
-            "Crédito reciente · Revisar notificación / PAE",
+            "En cobro / Revisar notificación PAE",
         )
     else:
         prospecto["impugnable"] = bool(prospecto.get("impugnable", False))
@@ -43,13 +44,37 @@ def normalizar_etapa_impugnable(prospecto: dict) -> dict:
     return prospecto
 
 
+def es_tarjeta_acceso_directo(prospecto: dict) -> bool:
+    """Identifica tarjetas informativas de acceso directo (Portal Oficial / Consulta Estatal)."""
+    rfc = str(prospecto.get("rfc", "")).strip().lower()
+    pid = str(prospecto.get("id", "")).strip().upper()
+    return (
+        rfc in {"portal oficial", "consulta estatal"}
+        or pid.startswith("EST-DIR-")
+        or pid.startswith("PO-DIR-")
+    )
+
+
+def es_plaza_regional(prospecto: dict) -> bool:
+    """Determina si el prospecto corresponde directamente a Tabasco (Villahermosa) o Quintana Roo (Cancún)."""
+    plaza = str(prospecto.get("plaza", "")).strip().lower()
+    return any(k in plaza for k in ("villahermosa", "tabasco", "cancún", "cancun", "quintana"))
+
+
 def prioridad_orden(prospecto: dict) -> tuple:
+    """
+    Orden de despliegue en radar_prospectos.json:
+    1) Prospectos reales primero; tarjetas de acceso directo ('Portal Oficial' / 'Consulta Estatal') al final.
+    2) Impugnables (no firmes) primero.
+    3) Plazas regionales (Tabasco / Quintana Roo) antes que vigilancia nacional.
+    4) Urgencia Alta -> Media -> Preventiva.
+    """
+    acceso_directo = 1 if es_tarjeta_acceso_directo(prospecto) else 0
+    no_impugnable = 0 if prospecto.get("impugnable") is True else 1
+    no_regional = 0 if es_plaza_regional(prospecto) else 1
     urgencia = str(prospecto.get("urgencia", "")).strip().lower()
     rank_urgencia = 0 if urgencia == "alta" else (1 if urgencia == "media" else 2)
-    return (
-        0 if prospecto.get("impugnable") is True else 1,
-        rank_urgencia,
-    )
+    return (acceso_directo, no_impugnable, no_regional, rank_urgencia)
 
 
 def main():
@@ -60,9 +85,9 @@ def main():
     print("=== Iniciando Radar Fiscal Tabasco & Quintana Roo ===")
     prospectos_totales = []
 
-    prospectos_totales.extend(monitorear_estrados())
-    prospectos_totales.extend(obtener_avisos_dof_periodicos())
     prospectos_totales.extend(obtener_datos_sat(ruta_public_data))
+    prospectos_totales.extend(obtener_avisos_dof_periodicos())
+    prospectos_totales.extend(monitorear_estrados())
 
     # Eliminar duplicados por ID y etiquetar etapa procesal / impugnabilidad
     vistos = set()
@@ -72,7 +97,7 @@ def main():
             vistos.add(p["id"])
             prospectos_limpios.append(normalizar_etapa_impugnable(p))
 
-    # Ordenar primero los casos impugnables (no firmes), luego urgencia Alta y después el resto
+    # Ordenar: primero prospectos reales impugnables de Tabasco/Q. Roo, y al final tarjetas de acceso directo
     prospectos_limpios.sort(key=prioridad_orden)
 
     # 1. Guardar JSON para la Web App (Panel Privado)
