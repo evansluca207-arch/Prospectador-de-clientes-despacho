@@ -12,18 +12,18 @@ from mod_denue_inegi import buscar_contacto_denue
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 URLS_69B = [
-    "https://omawww.sat.gob.mx/cifras_sat/Documents/Listado_Completo_69-B.csv",
     "http://omawww.sat.gob.mx/cifras_sat/Documents/Listado_Completo_69-B.csv",
+    "https://omawww.sat.gob.mx/cifras_sat/Documents/Listado_Completo_69-B.csv",
 ]
 
 URLS_EXIGIBLES = [
-    "https://omawww.sat.gob.mx/cifras_sat/Documents/Exigibles.csv",
     "http://omawww.sat.gob.mx/cifras_sat/Documents/Exigibles.csv",
+    "https://omawww.sat.gob.mx/cifras_sat/Documents/Exigibles.csv",
 ]
 
 REGEX_TABASCO = (
     r"TABASCO|TABASQUE|VILLAHERMOSA|PARAISO|PARAÍSO|COMALCALCO|"
-    r"CARDENAS|CÁRDENAS|MACUSPANA|TENOSIQUE|BALANCAN|BALANCÁN|OLMECA|CHONTALPA|CENTLA|HUIMANGUILLO"
+    r"MACUSPANA|TENOSIQUE|BALANCAN|BALANCÁN|OLMECA|CHONTALPA|CENTLA|HUIMANGUILLO"
 )
 REGEX_QROO = (
     r"QUINTANA|Q\.\s*ROO|Q\s+ROO|CANCUN|CANCÚN|PLAYA DEL CARMEN|"
@@ -222,6 +222,7 @@ def obtener_datos_sat(ruta_public_data: Path) -> list:
                 .head(25)
             )
 
+            hoy_dt = datetime.now()
             for idx, row in seleccion_69b.iterrows():
                 rfc = str(row[col_rfc]).strip()
                 nombre = str(row[col_nom]).strip()
@@ -236,12 +237,39 @@ def obtener_datos_sat(ruta_public_data: Path) -> list:
 
                 oficio = str(row[col_oficio]).strip() if col_oficio else "N/D"
                 pub_sat = extraer_texto_fecha(row[col_pub_sat]) if col_pub_sat else "N/D"
-                pub_dof = extraer_texto_fecha(row[col_pub_dof]) if col_pub_dof else "Pendiente"
+                pub_dof_raw = str(row[col_pub_dof]).strip() if col_pub_dof else ""
+                pub_dof = extraer_texto_fecha(pub_dof_raw) if col_pub_dof else "N/D"
+                sin_dof = (
+                    not pub_dof_raw
+                    or pub_dof_raw.lower() in {"nan", "n/d", "pendiente", "-", "none", "null"}
+                    or extraer_fecha_orden(pub_dof_raw).year == 1900
+                )
+
+                dt_ref = row["_dt"]
+                dias_desde_pub = (
+                    (hoy_dt - dt_ref).days
+                    if isinstance(dt_ref, datetime) and dt_ref.year > 1900
+                    else 9999
+                )
+
+                if dias_desde_pub <= 25:
+                    impugnable = True
+                    urgencia = "Alta"
+                    etapa_procesal = "Semáforo Verde · 69-B Plazo activo (15 días hábiles)"
+                elif sin_dof and dias_desde_pub < 365:
+                    impugnable = True
+                    urgencia = "Alta"
+                    etapa_procesal = "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)"
+                else:
+                    impugnable = False
+                    urgencia = "Media"
+                    etapa_procesal = "Presunto rezagado · Revisar caducidad o amparo"
+
                 dir_txt = f" | Dir: {contacto['direccion']}" if contacto.get("direccion") else ""
                 etiqueta_alcance = (
-                    "PRESUNTO EFOS REGIONAL (15 días hábiles para desvirtuar)."
+                    "PRESUNTO EFOS REGIONAL."
                     if es_regional
-                    else "PRESUNTO EFOS NACIONAL RECIENTE (Vigilancia EDOS / clientes Sureste)."
+                    else "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste)."
                 )
 
                 prospectos.append({
@@ -250,9 +278,9 @@ def obtener_datos_sat(ruta_public_data: Path) -> list:
                     "rfc": rfc,
                     "plaza": plaza,
                     "fuente": "69-B Presunto",
-                    "urgencia": "Alta",
-                    "impugnable": True,
-                    "etapa_procesal": "Impugnable · 69-B Presunto (15 días hábiles)",
+                    "urgencia": urgencia,
+                    "impugnable": impugnable,
+                    "etapa_procesal": etapa_procesal,
                     "detalle": (
                         f"{etiqueta_alcance} Oficio: {oficio or 'N/D'} | "
                         f"Pub. SAT: {pub_sat} | DOF: {pub_dof}{dir_txt}"

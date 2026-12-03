@@ -9,15 +9,32 @@ from mod_estrados import monitorear_estrados
 from mod_sat_listas import obtener_datos_sat
 
 
+def es_tarjeta_acceso_directo(prospecto: dict) -> bool:
+    """Identifica tarjetas informativas de acceso directo (Portal Oficial / Consulta Estatal)."""
+    rfc = str(prospecto.get("rfc", "")).strip().lower()
+    pid = str(prospecto.get("id", "")).strip().upper()
+    return (
+        rfc in {"portal oficial", "consulta estatal"}
+        or pid.startswith("EST-DIR-")
+        or pid.startswith("PO-DIR-")
+    )
+
+
 def normalizar_etapa_impugnable(prospecto: dict) -> dict:
-    """Asegura que cada registro incluya 'impugnable' y 'etapa_procesal'."""
+    """Asegura que cada registro incluya 'impugnable' y 'etapa_procesal' respetando el semáforo de origen."""
     fuente = str(prospecto.get("fuente", "")).strip()
 
+    if es_tarjeta_acceso_directo(prospecto):
+        prospecto["impugnable"] = False
+        prospecto.setdefault("etapa_procesal", "Acceso directo a portal oficial")
+        return prospecto
+
     if fuente == "69-B Presunto":
-        prospecto["impugnable"] = True
+        if "impugnable" not in prospecto:
+            prospecto["impugnable"] = True
         prospecto.setdefault(
             "etapa_procesal",
-            "Impugnable · 69-B Presunto (15 días hábiles)",
+            "Semáforo Verde · 69-B Plazo activo (15 días hábiles)",
         )
     elif fuente == "Estrados":
         prospecto["impugnable"] = bool(prospecto.get("impugnable", True))
@@ -44,17 +61,6 @@ def normalizar_etapa_impugnable(prospecto: dict) -> dict:
     return prospecto
 
 
-def es_tarjeta_acceso_directo(prospecto: dict) -> bool:
-    """Identifica tarjetas informativas de acceso directo (Portal Oficial / Consulta Estatal)."""
-    rfc = str(prospecto.get("rfc", "")).strip().lower()
-    pid = str(prospecto.get("id", "")).strip().upper()
-    return (
-        rfc in {"portal oficial", "consulta estatal"}
-        or pid.startswith("EST-DIR-")
-        or pid.startswith("PO-DIR-")
-    )
-
-
 def es_plaza_regional(prospecto: dict) -> bool:
     """Determina si el prospecto corresponde directamente a Tabasco (Villahermosa) o Quintana Roo (Cancún)."""
     plaza = str(prospecto.get("plaza", "")).strip().lower()
@@ -63,18 +69,28 @@ def es_plaza_regional(prospecto: dict) -> bool:
 
 def prioridad_orden(prospecto: dict) -> tuple:
     """
-    Orden de despliegue en radar_prospectos.json:
-    1) Prospectos reales primero; tarjetas de acceso directo ('Portal Oficial' / 'Consulta Estatal') al final.
-    2) Impugnables (no firmes) primero.
-    3) Plazas regionales (Tabasco / Quintana Roo) antes que vigilancia nacional.
-    4) Urgencia Alta -> Media -> Preventiva.
+    Orden inteligente en radar_prospectos.json:
+    0) Prospectos reales impugnables de Villahermosa / Cancún.
+    1) Otros prospectos reales impugnables (ej. DOF nacional / 69-B plazo activo nacional).
+    2) Art. 69 Exigibles y presuntos rezagados (no impugnables reales).
+    3) Tarjetas de acceso directo ('Portal Oficial' / 'Consulta Estatal') al final.
     """
-    acceso_directo = 1 if es_tarjeta_acceso_directo(prospecto) else 0
-    no_impugnable = 0 if prospecto.get("impugnable") is True else 1
-    no_regional = 0 if es_plaza_regional(prospecto) else 1
+    es_directo = es_tarjeta_acceso_directo(prospecto)
+    es_imp = prospecto.get("impugnable") is True
+    es_reg = es_plaza_regional(prospecto)
+
+    if es_directo:
+        nivel = 3
+    elif es_imp and es_reg:
+        nivel = 0
+    elif es_imp:
+        nivel = 1
+    else:
+        nivel = 2
+
     urgencia = str(prospecto.get("urgencia", "")).strip().lower()
     rank_urgencia = 0 if urgencia == "alta" else (1 if urgencia == "media" else 2)
-    return (acceso_directo, no_impugnable, no_regional, rank_urgencia)
+    return (nivel, 0 if es_reg else 1, rank_urgencia)
 
 
 def main():

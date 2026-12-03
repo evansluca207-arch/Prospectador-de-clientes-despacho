@@ -1,6 +1,8 @@
 import html
 import re
-from datetime import datetime, timedelta
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from io import BytesIO
 from urllib.parse import urljoin
 
@@ -42,6 +44,16 @@ KEYWORDS_FIRMES_EXCLUIR = [
     "condonado",
 ]
 
+KEYWORDS_DOF_GENERALES_EXCLUIR = [
+    "ley de ingresos",
+    "presupuesto de egresos",
+    "reglamento",
+    "miscelánea",
+    "miscelanea",
+    "decreto por el que se expide",
+    "se reforman",
+]
+
 KEYWORDS_SANCION_REGULATORIA = [
     "clausura",
     "clausuró",
@@ -70,8 +82,6 @@ KEYWORDS_TABASCO = [
     "paraiso",
     "dos bocas",
     "comalcalco",
-    "cárdenas",
-    "cardenas",
     "macuspana",
     "centla",
     "huimanguillo",
@@ -98,6 +108,14 @@ KEYWORDS_QROO = [
 ]
 
 REGEX_RFC = re.compile(r"\b[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}\b")
+
+GOOGLE_NEWS_RSS_URL = (
+    "https://news.google.com/rss/search?"
+    "q=(PROFEPA+OR+ASEA+OR+COFEPRIS+OR+PROFECO+OR+STPS)+"
+    "(clausura+OR+multa+OR+suspension+OR+sancion)+"
+    "(Tabasco+OR+Villahermosa+OR+%22Quintana+Roo%22+OR+Cancun+OR+%22Playa+del+Carmen%22+OR+Tulum)"
+    "&hl=es-419&gl=MX&ceid=MX:es-419"
+)
 
 FUENTES_PERIODICOS = [
     {
@@ -268,6 +286,11 @@ def obtener_notas_dof(fecha_hoy: str) -> list:
             t_low = titulo.lower()
             if not titulo or titulo in vistos:
                 continue
+
+            # Excluir leyes, presupuestos, reglamentos y decretos generales
+            if any(ex in t_low for ex in KEYWORDS_DOF_GENERALES_EXCLUIR):
+                continue
+
             if not any(
                 k in t_low
                 for k in [
@@ -289,7 +312,7 @@ def obtener_notas_dof(fecha_hoy: str) -> list:
             ):
                 continue
             vistos.add(titulo)
-            link = urljoin("https://www.dof.gob.mx/", href)
+            link = urljoin("https://www.dof.gob.mx/", html.unescape(href))
 
             cuerpo = titulo
             try:
@@ -302,7 +325,6 @@ def obtener_notas_dof(fecha_hoy: str) -> list:
             c_low = cuerpo.lower()
             hits = [k for k in KEYWORDS_IMPUGNABLES if k in c_low]
             if not hits:
-                # Permite notas cuyo título sea claramente fiscal/SAT/edicto aunque el cuerpo esté en tabla
                 if not any(k in t_low for k in ["edicto", "69-b", "fiscal", "tributaria", "sat"]):
                     continue
                 hits = ["aviso fiscal"]
@@ -354,7 +376,6 @@ def obtener_comunicados_regulatorios(fecha_hoy: str) -> list:
             if resp.status_code != 200:
                 continue
 
-            # Extrae enlaces a comunicados recientes en gob.mx
             patron_links = re.compile(
                 r'href="([^"]*(?:' + re.escape(fuente["prefijo"]) + r'|/' + organismo.lower() + r'/articulos/)[^"]+)"',
                 re.IGNORECASE,
@@ -362,11 +383,10 @@ def obtener_comunicados_regulatorios(fecha_hoy: str) -> list:
             urls_raw = patron_links.findall(resp.text)
             urls_unicas = []
             for u in urls_raw:
-                full_url = urljoin("https://www.gob.mx", u.split("#")[0])
+                full_url = urljoin("https://www.gob.mx", html.unescape(u).split("#")[0])
                 if full_url not in urls_unicas and not full_url.endswith("/prensa") and not full_url.endswith("/prensa/"):
                     urls_unicas.append(full_url)
 
-            # Revisa hasta los 15 comunicados más recientes por organismo
             for link in urls_unicas[:15]:
                 try:
                     r_com = requests.get(link, headers=HEADERS_HTTP, timeout=20, verify=False)
@@ -403,7 +423,7 @@ def obtener_comunicados_regulatorios(fecha_hoy: str) -> list:
                         "fuente": "DOF / Periódicos Oficiales",
                         "urgencia": "Alta",
                         "impugnable": True,
-                        "etapa_procesal": f"Impugnable · {organismo} ({sanciones[0].capitalize()})",
+                        "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
                         "detalle": (
                             f"{organismo} ({plaza}): {titulo}. {extracto} | "
                             f"Comunicado: {link}{dir_txt}"
@@ -419,7 +439,91 @@ def obtener_comunicados_regulatorios(fecha_hoy: str) -> list:
         except Exception as e:
             print(f"[{organismo}] Error revisando prensa: {e}")
 
-    print(f"[Regulatorios PROFEPA/ASEA/COFEPRIS] {len(hallazgos)} sanciones/clausuras detectadas en Tab/Q.Roo.")
+    print(f"[Regulatorios gob.mx] {len(hallazgos)} sanciones/clausuras detectadas en Tab/Q.Roo.")
+    return hallazgos
+
+
+def obtener_alertas_google_news(fecha_hoy: str) -> list:
+    """Consulta Google News RSS de los últimos 30 días para sanciones administrativas en Tabasco y Quintana Roo."""
+    hallazgos = []
+    ahora_utc = datetime.now(timezone.utc)
+    limite_30d = ahora_utc - timedelta(days=30)
+
+    try:
+        print("[Google News RSS] Consultando alertas administrativas en Tabasco y Q. Roo...")
+        resp = requests.get(GOOGLE_NEWS_RSS_URL, headers=HEADERS_HTTP, timeout=25, verify=False)
+        if resp.status_code != 200:
+            return []
+
+        root = ET.fromstring(resp.content)
+        items = root.findall(".//item")
+        vistos = set()
+
+        for item in items:
+            raw_title = item.findtext("title") or ""
+            raw_link = item.findtext("link") or ""
+            raw_pub = item.findtext("pubDate") or ""
+            raw_desc = item.findtext("description") or ""
+            raw_source = item.findtext("source") or ""
+
+            titulo = limpiar_html(raw_title)
+            link = html.unescape(raw_link).strip()
+            if not titulo or not link or titulo in vistos:
+                continue
+
+            fecha_pub_str = fecha_hoy
+            if raw_pub:
+                try:
+                    dt_pub = parsedate_to_datetime(raw_pub)
+                    if dt_pub.tzinfo is None:
+                        dt_pub = dt_pub.replace(tzinfo=timezone.utc)
+                    if dt_pub < limite_30d:
+                        continue
+                    fecha_pub_str = dt_pub.strftime("%Y-%m-%d")
+                except Exception:
+                    pass
+
+            desc_limpia = limpiar_html(raw_desc)
+            texto_completo = f"{titulo} {desc_limpia}"
+            texto_low = texto_completo.lower()
+
+            plaza, _ = detectar_plaza_sureste(texto_low)
+            if not plaza:
+                continue
+
+            organismos = [
+                org
+                for org in ("PROFEPA", "ASEA", "COFEPRIS", "PROFECO", "STPS")
+                if org.lower() in texto_low
+            ]
+            etiqueta_org = "/".join(organismos[:2]) if organismos else "Autoridad Adm."
+            medio_txt = f" ({limpiar_html(raw_source)})" if raw_source else ""
+
+            vistos.add(titulo)
+            hallazgos.append({
+                "id": f"NEWS-{plaza[:3]}-{abs(hash(link)) % 1000000}",
+                "empresa": titulo[:130],
+                "rfc": f"Alerta {etiqueta_org}",
+                "plaza": plaza,
+                "fuente": "DOF / Periódicos Oficiales",
+                "urgencia": "Alta",
+                "impugnable": True,
+                "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+                "detalle": (
+                    f"Alerta {etiqueta_org}{medio_txt} ({fecha_pub_str}): {desc_limpia[:220]} | "
+                    f"Nota completa: {link}"
+                ),
+                "fecha_deteccion": fecha_pub_str,
+                "telefono": "",
+                "correo": "",
+            })
+
+            if len(hallazgos) >= 12:
+                break
+    except Exception as e:
+        print(f"[Google News RSS] Error: {e}")
+
+    print(f"[Google News RSS] {len(hallazgos)} alertas administrativas recientes en Tab/Q.Roo.")
     return hallazgos
 
 
@@ -437,7 +541,7 @@ def obtener_avisos_dof_periodicos() -> list:
             r = requests.get(po["url"], headers=HEADERS_HTTP, timeout=25, verify=False)
             if r.status_code == 200:
                 pdfs = re.findall(r'href="([^"]+\.pdf[^"]*)"', r.text, re.IGNORECASE)
-                pdfs_unicos = list(dict.fromkeys([urljoin(po["url"], p) for p in pdfs]))[:3]
+                pdfs_unicos = list(dict.fromkeys([urljoin(po["url"], html.unescape(p)) for p in pdfs]))[:3]
                 for pdf_url in pdfs_unicos:
                     hallazgos_po.extend(
                         analizar_pdf_remoto(pdf_url, po["plaza"], po["nombre"], po["entidad"], fecha_hoy)
@@ -455,7 +559,7 @@ def obtener_avisos_dof_periodicos() -> list:
                 "plaza": po["plaza"],
                 "fuente": "DOF / Periódicos Oficiales",
                 "urgencia": "Media",
-                "impugnable": True,
+                "impugnable": False,
                 "etapa_procesal": "Monitoreo diario completado",
                 "detalle": f"Se revisaron los últimos 3 PDFs sin hallazgos fiscales urgentes hoy. Portal: {po['url']}",
                 "fecha_deteccion": fecha_hoy,
@@ -463,8 +567,9 @@ def obtener_avisos_dof_periodicos() -> list:
                 "correo": "",
             })
 
-    # 3. Comunicados recientes de PROFEPA, ASEA y COFEPRIS en Tabasco y Quintana Roo
+    # 3. Alertas administrativas reales: gob.mx + Google News RSS (PROFEPA, ASEA, COFEPRIS, PROFECO, STPS)
     hallazgos.extend(obtener_comunicados_regulatorios(fecha_hoy))
+    hallazgos.extend(obtener_alertas_google_news(fecha_hoy))
 
     print(f"[DOF/PO/Regulatorios] {len(hallazgos)} registros obtenidos.")
     return hallazgos

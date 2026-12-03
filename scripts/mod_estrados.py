@@ -60,7 +60,8 @@ def monitorear_estrados() -> list:
         try:
             with sync_playwright() as p:
                 browser = p.chromium.launch(headless=True)
-                page = browser.new_page()
+                context = browser.new_context(ignore_https_errors=True)
+                page = context.new_page()
                 page.goto(portal["url"], timeout=25000, wait_until="domcontentloaded")
 
                 # Intenta resolver CAPTCHA si detecta imagen + input de captcha (hasta 3 intentos)
@@ -83,6 +84,7 @@ def monitorear_estrados() -> list:
 
                 texto = page.inner_text("body")
                 texto_lower = texto.lower()
+                context.close()
                 browser.close()
 
                 coincidencias = [k for k in ACTOS_IMPUGNABLES if k in texto_lower]
@@ -115,7 +117,7 @@ def monitorear_estrados() -> list:
                 "plaza": portal["plaza"],
                 "fuente": "Estrados",
                 "urgencia": "Media",
-                "impugnable": True,
+                "impugnable": False,
                 "etapa_procesal": "Verificación manual de estrados (IP México)",
                 "detalle": f"{motivo_fallback} Abrir portal oficial: {portal['url']}",
                 "fecha_deteccion": fecha_hoy,
