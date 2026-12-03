@@ -12,7 +12,6 @@ import {
   ShieldAlert,
   Upload,
 } from 'lucide-react';
-import { buildWhatsAppUrl } from '../config/firmConfig';
 import {
   DEMO_69B_RECORDS,
   isHighRisk69BStatus,
@@ -22,6 +21,8 @@ import {
   Status69B,
 } from '../utils/csv69bParser';
 import { runLegalSearchWithGemini } from '../services/geminiClient';
+import { build69BStrategyWhatsAppUrl } from '../utils/publicToolShare';
+import { ShareToolButton } from './ShareToolButton';
 
 type DataSourceMode = 'json_live' | 'csv_local' | 'demo';
 
@@ -192,9 +193,12 @@ export const SupplierVerifier69B: React.FC = () => {
             Verificador Rápido de Proveedores 69-B (SAT)
           </h2>
         </div>
-        <p className="text-xs text-slate-500 max-w-md">
-          Consulta instantánea por RFC o Razón Social para detectar EFOS antes de deducir facturas o acreditar IVA.
-        </p>
+        <div className="flex flex-col sm:items-end gap-2.5 max-w-md">
+          <p className="text-xs text-slate-500 sm:text-right">
+            Consulta instantánea por RFC o Razón Social para detectar EFOS antes de deducir facturas o acreditar IVA.
+          </p>
+          <ShareToolButton toolId="verificador-69b" />
+        </div>
       </div>
 
       {/* Barra de fuente de datos + carga local de CSV */}
@@ -397,7 +401,10 @@ export const SupplierVerifier69B: React.FC = () => {
               {results.slice(0, 25).map((rec) => {
                 const visuals = getStatusVisuals(rec.estatus);
                 const highRisk = isHighRisk69BStatus(rec.estatus);
-                const waText = `Hola, verifiqué a un proveedor en su verificador 69-B. RFC: ${rec.rfc} (${rec.razonSocial}), estatus: ${rec.estatus}, oficio ${rec.numeroOficio}. Solicito asesoría urgente para blindaje fiscal de deducciones e IVA.`;
+                const strategyStatus =
+                  rec.estatus === 'Presunto' || rec.estatus === 'Definitivo'
+                    ? rec.estatus
+                    : null;
 
                 return (
                   <article
@@ -435,7 +442,7 @@ export const SupplierVerifier69B: React.FC = () => {
                       </div>
                     </div>
 
-                    {highRisk ? (
+                    {highRisk && strategyStatus ? (
                       <div className="rounded-lg bg-white border border-red-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="space-y-1">
                           <p className="text-xs font-semibold text-red-700">
@@ -446,13 +453,14 @@ export const SupplierVerifier69B: React.FC = () => {
                           </p>
                         </div>
                         <a
-                          href={buildWhatsAppUrl(waText)}
+                          href={build69BStrategyWhatsAppUrl(strategyStatus)}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-testid="verifier-69b-whatsapp-cta"
                           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
                         >
                           <MessageCircle className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
-                          Blindaje fiscal por WhatsApp
+                          <span>Consultar estrategia por WhatsApp</span>
                         </a>
                       </div>
                     ) : (

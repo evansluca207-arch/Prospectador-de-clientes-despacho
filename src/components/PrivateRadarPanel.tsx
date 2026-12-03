@@ -4,9 +4,11 @@ import {
   Copy,
   ExternalLink,
   FileDown,
+  Globe,
   Loader2,
   Lock,
   LogOut,
+  Mail,
   MapPin,
   MessageCircle,
   Play,
@@ -25,7 +27,15 @@ import {
   updateRadarProspectStatusInCloud,
 } from '../services/radarFirestore';
 import {
+  isDocumentOrImageFile,
+  isStructuredImportFile,
+  prepareDocumentForAnalysis,
+} from '../utils/documentImport';
+import {
+  buildCourtesyMailtoUrl,
+  buildCourtesyOutreachMessage,
   buildFirstContactWhatsAppUrl,
+  buildGoogleInvestigateUrl,
   buildGoogleMapsSearchUrl,
   computeRadarKpis,
   DEMO_RADAR_PROSPECTS,
@@ -34,8 +44,10 @@ import {
   isProspectImpugnable,
   LEAD_STATUSES,
   LeadStatus,
+  mergeProspectLists,
   parseRadarImport,
   RADAR_FUENTES,
+  RADAR_IMPORTED_PROSPECTS_STORAGE_KEY,
   RADAR_NOTES_STORAGE_KEY,
   RADAR_PLAZAS,
   RADAR_STATUS_STORAGE_KEY,
@@ -65,6 +77,24 @@ function readStoredMap<T extends string>(key: string): Record<string, T> {
 function writeStoredMap<T extends string>(key: string, map: Record<string, T>) {
   try {
     localStorage.setItem(key, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+function readStoredImportedProspects(): RadarProspect[] {
+  try {
+    const raw = localStorage.getItem(RADAR_IMPORTED_PROSPECTS_STORAGE_KEY);
+    if (!raw) return [];
+    return parseRadarImport(raw, 'imported_documents.json');
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredImportedProspects(prospects: RadarProspect[]) {
+  try {
+    localStorage.setItem(RADAR_IMPORTED_PROSPECTS_STORAGE_KEY, JSON.stringify(prospects));
   } catch {
     // Ignore storage quota issues
   }
@@ -138,6 +168,9 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
   const [triggeringRadar, setTriggeringRadar] = useState(false);
 
   const [baseProspects, setBaseProspects] = useState<RadarProspect[]>(DEMO_RADAR_PROSPECTS);
+  const [importedProspects, setImportedProspects] = useState<RadarProspect[]>(() =>
+    readStoredImportedProspects()
+  );
   const [cloudProspects, setCloudProspects] = useState<RadarProspect[] | null>(null);
   const [dataSourceLabel, setDataSourceLabel] = useState<string>(
     'Modo demostración · listo para /data/radar_prospectos.json'
@@ -163,6 +196,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
     text: string;
   } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [analyzingDoc, setAnalyzingDoc] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
 
   // Optional Firestore listener if already signed in
@@ -266,15 +300,16 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
     return () => unsub();
   }, [unlocked, user]);
 
-  // Merge prospects + localStorage statuses
+  // Merge AI-analyzed imported cards at top + feed prospects + localStorage statuses
   const mergedProspects = useMemo(() => {
     const source =
       cloudProspects && cloudProspects.length > 0 ? cloudProspects : baseProspects;
-    return source.map((p) => ({
+    const combined = mergeProspectLists(importedProspects, source);
+    return combined.map((p) => ({
       ...p,
       estado: statusMap[p.id] ?? p.estado,
     }));
-  }, [cloudProspects, baseProspects, statusMap]);
+  }, [importedProspects, cloudProspects, baseProspects, statusMap]);
 
   const kpis = useMemo(() => computeRadarKpis(mergedProspects), [mergedProspects]);
 
@@ -387,7 +422,90 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setActionFeedback(null);
+
     try {
+      if (isDocumentOrImageFile(file)) {
+        setAnalyzingDoc(true);
+        const prepared = await prepareDocumentForAnalysis(file);
+
+        const response = await fetch('/api/analizar-documento', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pin: sessionPin,
+            mimeType: prepared.mimeType,
+            base64Data: prepared.base64Data,
+            nombreArchivo: prepared.nombreArchivo,
+          }),
+        });
+
+        let payload: { ok?: boolean; prospectos?: unknown[]; error?: string } | null = null;
+        const ct = response.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          try {
+            payload = (await response.json()) as {
+              ok?: boolean;
+              prospectos?: unknown[];
+              error?: string;
+            };
+          } catch {
+            payload = null;
+          }
+        }
+
+        if (!response.ok || !payload?.ok) {
+          setActionFeedback({
+            type: 'error',
+            text:
+              payload?.error ||
+              'No fue posible analizar el documento. Verifica que no exceda 3.8 MB e intenta nuevamente.',
+          });
+          return;
+        }
+
+        const rawList = Array.isArray(payload.prospectos) ? payload.prospectos : [];
+        const parsed = parseRadarImport(JSON.stringify(rawList), `${file.name}.json`);
+
+        if (parsed.length === 0) {
+          setActionFeedback({
+            type: 'info',
+            text: `Análisis completado (${file.name}): no se detectaron actos fiscales o administrativos impugnables.`,
+          });
+          return;
+        }
+
+        setImportedProspects((prev) => {
+          const next = mergeProspectLists(parsed, prev);
+          writeStoredImportedProspects(next);
+          return next;
+        });
+
+        const compressionNote = prepared.compressed ? ' (imagen optimizada)' : '';
+        const successText =
+          parsed.length === 1
+            ? `Se detectó 1 acto impugnable en ${file.name}${compressionNote}. Agregado al inicio del panel y guardado localmente.`
+            : `Se detectaron ${parsed.length} actos impugnables en ${file.name}${compressionNote}. Agregados al inicio del panel y guardados localmente.`;
+        setActionFeedback({
+          type: 'success',
+          text: successText,
+        });
+
+        if (user) {
+          for (const item of parsed.slice(0, 30)) {
+            await saveRadarProspectToCloud(user.uid, item);
+          }
+        }
+        return;
+      }
+
+      if (!isStructuredImportFile(file)) {
+        setActionFeedback({
+          type: 'error',
+          text: 'Formato no soportado. Usa PDF, PNG, JPG, WEBP, JSON o CSV.',
+        });
+        return;
+      }
+
       const text = await file.text();
       const parsed = parseRadarImport(text, file.name);
       if (parsed.length === 0) {
@@ -409,14 +527,28 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
           await saveRadarProspectToCloud(user.uid, item);
         }
       }
-    } catch {
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Error al procesar el archivo seleccionado. Verifica su formato y tamaño.';
       setActionFeedback({
         type: 'error',
-        text: 'Error al leer el archivo JSON/CSV. Verifica su estructura.',
+        text: message,
       });
     } finally {
+      setAnalyzingDoc(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleClearImportedDocuments = () => {
+    setImportedProspects([]);
+    writeStoredImportedProspects([]);
+    setActionFeedback({
+      type: 'info',
+      text: 'Se limpiaron las tarjetas guardadas de documentos analizados.',
+    });
   };
 
   const handleExportPdf = () => {
@@ -456,14 +588,21 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
     }
   };
 
-  const handleCopyEmail = async (prospect: RadarProspect) => {
-    if (!prospect.correo) return;
+  const handleCopyCourtesyMessage = async (prospect: RadarProspect) => {
+    const { clipboardText } = buildCourtesyOutreachMessage(prospect);
     try {
-      await navigator.clipboard.writeText(prospect.correo);
+      await navigator.clipboard.writeText(clipboardText);
       setCopiedId(prospect.id);
-      setTimeout(() => setCopiedId((curr) => (curr === prospect.id ? null : curr)), 2000);
+      setActionFeedback({
+        type: 'info',
+        text: `Mensaje de cortesía técnica copiado al portapapeles para ${prospect.razonSocial}.`,
+      });
+      setTimeout(() => setCopiedId((curr) => (curr === prospect.id ? null : curr)), 2200);
     } catch {
-      // Fallback noop if clipboard denied
+      setActionFeedback({
+        type: 'error',
+        text: 'No se pudo copiar automáticamente al portapapeles. Usa WhatsApp para ver el mensaje prellenado.',
+      });
     }
   };
 
@@ -607,18 +746,26 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".json,.csv"
+              accept=".json,.csv,.pdf,.png,.jpg,.jpeg,.webp"
               onChange={(e) => void handleImportFile(e)}
-              aria-label="Importar JSON o CSV de prospectos"
+              aria-label="Importar PDF, captura de pantalla, JSON o CSV de prospectos"
+              data-testid="radar-import-input"
               className="hidden"
             />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-[11px] sm:text-xs font-medium text-white hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+              disabled={analyzingDoc}
+              data-testid="radar-import-btn"
+              title="Importar PDF/captura de Estrados o Periódico Oficial (IA) o archivo JSON/CSV"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-[11px] sm:text-xs font-medium text-white hover:bg-slate-700 transition-colors disabled:opacity-65 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
             >
-              <Upload className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
-              <span>Importar</span>
+              {analyzingDoc ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C5A059] shrink-0" aria-hidden="true" />
+              ) : (
+                <Upload className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+              )}
+              <span>{analyzingDoc ? 'Analizando...' : 'Importar'}</span>
             </button>
 
             <button
@@ -898,7 +1045,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
         )}
 
         {/* Contador compacto de resultados */}
-        <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <span>
             Mostrando{' '}
             <strong className="font-mono tabular-nums text-slate-800">
@@ -909,16 +1056,32 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               {mergedProspects.length}
             </strong>{' '}
             prospectos
+            {importedProspects.length > 0 && (
+              <span className="ml-1.5 text-emerald-700 font-medium">
+                ({importedProspects.length} de documentos IA)
+              </span>
+            )}
           </span>
-          {(activeFilterCount > 0 || onlyImpugnable || searchQuery.trim().length > 0) && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="text-[#9A7A3A] hover:text-[#0F172A] font-semibold"
-            >
-              Limpiar filtros
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            {importedProspects.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearImportedDocuments}
+                className="text-slate-500 hover:text-red-700 font-medium"
+              >
+                Limpiar importados
+              </button>
+            )}
+            {(activeFilterCount > 0 || onlyImpugnable || searchQuery.trim().length > 0) && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-[#9A7A3A] hover:text-[#0F172A] font-semibold"
+              >
+                Limpiar filtros
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Lista vacía */}
@@ -1037,49 +1200,83 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                       </div>
                     </div>
 
-                    {/* Abajo: Fila de 3 botones táctiles cómodos (WhatsApp, Correo, Maps) */}
-                    <div className="pt-1 grid grid-cols-3 gap-2">
-                      <a
-                        href={buildFirstContactWhatsAppUrl(p)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-2.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
-                        <span>WhatsApp</span>
-                      </a>
+                    {/* Abajo: Cuadrícula 2x2 de botones táctiles (WhatsApp, Correo, Investigar, Maps) */}
+                    {(() => {
+                      const mailtoUrl = buildCourtesyMailtoUrl(p);
+                      return (
+                        <div className="pt-1 grid grid-cols-2 gap-2">
+                          <a
+                            href={buildFirstContactWhatsAppUrl(p)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={
+                              p.telefono
+                                ? 'Abrir WhatsApp con mensaje de cortesía técnica'
+                                : 'Abrir WhatsApp con texto listo para elegir contacto'
+                            }
+                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-2.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+                            <span>WhatsApp</span>
+                          </a>
 
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyEmail(p)}
-                        disabled={!p.correo}
-                        aria-label={`Copiar correo de ${p.razonSocial}`}
-                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-40 transition-colors whitespace-nowrap"
-                      >
-                        {copiedId === p.id ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-                            <span className="text-emerald-700">Copiado</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
-                            <span>Correo</span>
-                          </>
-                        )}
-                      </button>
+                          {mailtoUrl ? (
+                            <a
+                              href={mailtoUrl}
+                              aria-label={`Enviar correo de cortesía a ${p.razonSocial}`}
+                              title={`Redactar correo de cortesía para ${p.correo}`}
+                              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                            >
+                              <Mail className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                              <span>Correo</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyCourtesyMessage(p)}
+                              aria-label={`Copiar mensaje de cortesía para ${p.razonSocial}`}
+                              title="Sin correo registrado: copiar mensaje de cortesía al portapapeles"
+                              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                            >
+                              {copiedId === p.id ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                                  <span className="text-emerald-700">Copiado</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+                                  <span>Correo</span>
+                                </>
+                              )}
+                            </button>
+                          )}
 
-                      <a
-                        href={buildGoogleMapsSearchUrl(p)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Buscar ${p.razonSocial} en Google Maps`}
-                        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
-                      >
-                        <MapPin className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
-                        <span>Maps</span>
-                      </a>
-                    </div>
+                          <a
+                            href={buildGoogleInvestigateUrl(p)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Investigar contacto de ${p.razonSocial} en Google`}
+                            data-testid="radar-investigate-btn"
+                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                          >
+                            <Globe className="w-3.5 h-3.5 text-[#0F172A] shrink-0" aria-hidden="true" />
+                            <span>Investigar</span>
+                          </a>
+
+                          <a
+                            href={buildGoogleMapsSearchUrl(p)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Buscar ${p.razonSocial} en Google Maps`}
+                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                            <span>Maps</span>
+                          </a>
+                        </div>
+                      );
+                    })()}
                   </article>
                 );
               })}
@@ -1174,49 +1371,82 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                         </td>
 
                         <td className="py-3.5 px-5 align-top">
-                          <div className="flex items-center justify-end gap-2">
-                            <a
-                              href={buildFirstContactWhatsAppUrl(p)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="Abrir WhatsApp con guion consultivo"
-                              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-md bg-[#0F172A] text-white font-semibold hover:bg-slate-800 whitespace-nowrap"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
-                              WhatsApp
-                            </a>
+                          {(() => {
+                            const mailtoUrl = buildCourtesyMailtoUrl(p);
+                            return (
+                              <div className="grid grid-cols-2 gap-1.5 min-w-[216px]">
+                                <a
+                                  href={buildFirstContactWhatsAppUrl(p)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={
+                                    p.telefono
+                                      ? 'Abrir WhatsApp con mensaje de cortesía técnica'
+                                      : 'Abrir WhatsApp con texto listo para elegir contacto'
+                                  }
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md bg-[#0F172A] text-white font-semibold hover:bg-slate-800 whitespace-nowrap"
+                                >
+                                  <MessageCircle className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+                                  <span>WhatsApp</span>
+                                </a>
 
-                            <button
-                              type="button"
-                              onClick={() => void handleCopyEmail(p)}
-                              disabled={!p.correo}
-                              aria-label={`Copiar correo de ${p.razonSocial}`}
-                              className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 whitespace-nowrap"
-                            >
-                              {copiedId === p.id ? (
-                                <>
-                                  <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                                  <span className="text-emerald-700">Copiado</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>Correo</span>
-                                </>
-                              )}
-                            </button>
+                                {mailtoUrl ? (
+                                  <a
+                                    href={mailtoUrl}
+                                    aria-label={`Enviar correo de cortesía a ${p.razonSocial}`}
+                                    title={`Redactar correo de cortesía para ${p.correo}`}
+                                    className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                  >
+                                    <Mail className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                                    <span>Correo</span>
+                                  </a>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleCopyCourtesyMessage(p)}
+                                    aria-label={`Copiar mensaje de cortesía para ${p.razonSocial}`}
+                                    title="Sin correo registrado: copiar mensaje de cortesía al portapapeles"
+                                    className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                  >
+                                    {copiedId === p.id ? (
+                                      <>
+                                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                                        <span className="text-emerald-700">Copiado</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                        <span>Correo</span>
+                                      </>
+                                    )}
+                                  </button>
+                                )}
 
-                            <a
-                              href={buildGoogleMapsSearchUrl(p)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Buscar ${p.razonSocial} en Google Maps`}
-                              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap"
-                            >
-                              <MapPin className="w-3.5 h-3.5 text-[#9A7A3A]" aria-hidden="true" />
-                              <span>Maps</span>
-                            </a>
-                          </div>
+                                <a
+                                  href={buildGoogleInvestigateUrl(p)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Investigar contacto de ${p.razonSocial} en Google`}
+                                  data-testid="radar-investigate-btn"
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                >
+                                  <Globe className="w-3.5 h-3.5 text-[#0F172A] shrink-0" aria-hidden="true" />
+                                  <span>Investigar</span>
+                                </a>
+
+                                <a
+                                  href={buildGoogleMapsSearchUrl(p)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Buscar ${p.razonSocial} en Google Maps`}
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                >
+                                  <MapPin className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                                  <span>Maps</span>
+                                </a>
+                              </div>
+                            );
+                          })()}
                         </td>
                       </tr>
                     );

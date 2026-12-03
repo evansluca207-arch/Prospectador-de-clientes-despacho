@@ -52,6 +52,8 @@ export const LEAD_STATUSES: LeadStatus[] = [
 
 export const RADAR_STATUS_STORAGE_KEY = 'vega_salgado_radar_statuses_v1';
 export const RADAR_NOTES_STORAGE_KEY = 'lg_radar_private_notes_v1';
+export const RADAR_IMPORTED_PROSPECTS_STORAGE_KEY = 'lg_radar_imported_documents_v1';
+export const CALCULATOR_PUBLIC_URL = 'https://lg-consultoria-juridica-fiscal.vercel.app';
 
 export const DEMO_RADAR_PROSPECTS: RadarProspect[] = [
   {
@@ -444,37 +446,134 @@ export function splitTextWithSafeLinks(text: string): TextLinkPart[] {
   return parts;
 }
 
-export function buildFirstContactWhatsAppUrl(prospect: RadarProspect): string {
+export type CourtesyCategory = '69b' | 'administrativo' | 'estrados_dof' | 'general';
+
+export interface CourtesyOutreachMessage {
+  category: CourtesyCategory;
+  subject: string;
+  body: string;
+  clipboardText: string;
+}
+
+const ADMIN_ACT_KEYWORDS = [
+  'ACTO ADMINISTRATIVO',
+  'PROFEPA',
+  'ASEA',
+  'COFEPRIS',
+  'PROFECO',
+  'STPS',
+  'CLAUSURA',
+  'SUSPENSION',
+  'SANCION',
+  'MEDIDA DE SEGURIDAD',
+  'ALERTA SANITARIA',
+];
+
+export function detectCourtesyCategory(prospect: RadarProspect): CourtesyCategory {
+  const combined = normalizeText(
+    `${prospect.fuente} ${prospect.etapa_procesal ?? ''} ${prospect.detalle} ${prospect.rfc}`
+  );
+  if (
+    prospect.fuente === '69-B Presuntos' ||
+    combined.includes('69-B') ||
+    combined.includes('69B')
+  ) {
+    return '69b';
+  }
+  if (ADMIN_ACT_KEYWORDS.some((kw) => combined.includes(kw))) {
+    return 'administrativo';
+  }
+  if (
+    prospect.fuente === 'Estrados SAT/Estatal' ||
+    prospect.fuente === 'DOF / Periódicos Oficiales'
+  ) {
+    return 'estrados_dof';
+  }
+  return 'general';
+}
+
+export function buildCourtesyOutreachMessage(prospect: RadarProspect): CourtesyOutreachMessage {
   const cityLabel =
     prospect.plaza === 'Villahermosa (Tabasco)' ? 'Villahermosa' : 'Cancún';
-  let contextPhrase = 'un aviso en publicaciones fiscales oficiales';
-  if (prospect.fuente === 'DOF / Periódicos Oficiales') {
-    contextPhrase =
-      'una publicación reciente en el Diario Oficial de la Federación o Periódico Oficial estatal que podría activar plazos de defensa';
-  } else if (prospect.fuente === '69-B Presuntos') {
-    contextPhrase =
-      'una publicación reciente en el listado de presuntos del Art. 69-B del CFF con plazo acotado para desvirtuar';
-  } else if (prospect.fuente === 'Estrados SAT/Estatal') {
-    contextPhrase =
-      'una notificación reciente en estrados de autoridad fiscal que podría activar plazos de defensa';
-  } else if (prospect.fuente === 'Art. 69 Créditos Exigibles') {
-    contextPhrase =
-      'un registro público en listados del Art. 69 CFF que suele requerir revisión preventiva de cuentas y medios de defensa';
-  } else if (prospect.fuente === 'DENUE (Preventivo)') {
-    contextPhrase =
-      'nuestro programa de blindaje preventivo fiscal, laboral-IMSS y contractual para empresas en la región';
+  const category = detectCourtesyCategory(prospect);
+
+  let subject: string;
+  let body: string;
+
+  if (category === '69b') {
+    subject = `Cortesía técnica: publicación Art. 69-B CFF — ${prospect.razonSocial}`;
+    body =
+      `Estimado equipo de ${prospect.razonSocial}, les saluda el área fiscal de LG Consultoría Jurídica & Administrativa (${cityLabel}). ` +
+      `Como cortesía técnica e informativa, identificamos una publicación reciente vinculada al listado de presuntos del Art. 69-B del CFF, la cual abre un plazo acotado de 15 días hábiles para desvirtuar. ` +
+      `Como valor gratuito para su equipo interno, les compartimos nuestra calculadora anónima de plazos legales: ${CALCULATOR_PUBLIC_URL}`;
+  } else if (category === 'administrativo') {
+    subject = `Cortesía técnica: acto administrativo detectado — ${prospect.razonSocial}`;
+    body =
+      `Estimado equipo de ${prospect.razonSocial}, les saluda el área de defensa administrativa y fiscal de LG Consultoría Jurídica & Administrativa (${cityLabel}). ` +
+      `Como cortesía técnica e informativa, detectamos un aviso reciente sobre un acto o medida administrativa en la región que suele activar términos procesales breves (Juicio de Nulidad o Amparo). ` +
+      `Para apoyo inmediato de su área interna, les compartimos sin costo ni registro nuestra calculadora anónima de plazos: ${CALCULATOR_PUBLIC_URL}`;
+  } else if (category === 'estrados_dof') {
+    subject = `Cortesía técnica: publicación en Estrados / DOF — ${prospect.razonSocial}`;
+    body =
+      `Estimado equipo de ${prospect.razonSocial}, les saluda el área de defensa fiscal de LG Consultoría Jurídica & Administrativa (${cityLabel}). ` +
+      `Como cortesía técnica e informativa, identificamos una publicación reciente en Estrados, DOF o Periódico Oficial relacionada con su empresa que podría activar plazos de impugnación. ` +
+      `Como herramienta gratuita y anónima para verificar fechas límite hábiles, les compartimos nuestra calculadora: ${CALCULATOR_PUBLIC_URL}`;
+  } else {
+    subject = `Cortesía técnica: monitoreo fiscal público — ${prospect.razonSocial}`;
+    body =
+      `Estimado equipo de ${prospect.razonSocial}, les saluda LG Consultoría Jurídica & Administrativa (${cityLabel}). ` +
+      `Como cortesía técnica e informativa, identificamos un registro público en fuentes fiscales que conviene revisar oportunamente con su equipo contable o legal. ` +
+      `Les compartimos sin costo ni registro nuestra calculadora anónima de plazos procesales: ${CALCULATOR_PUBLIC_URL}`;
   }
 
-  const msg = `Estimado equipo de ${prospect.razonSocial}, le saluda el área de Defensa Fiscal y Corporativa de LG Consultoría Jurídica & Administrativa (${cityLabel}). Con pleno respeto y carácter estrictamente informativo, identificamos en fuentes públicas ${contextPhrase}. Si aún no cuentan con estrategia legal en curso, quedamos a su disposición para una breve sesión confidencial sin compromiso.`;
+  return {
+    category,
+    subject,
+    body,
+    clipboardText: `Asunto: ${subject}\n\n${body}`,
+  };
+}
 
+export function buildFirstContactWhatsAppUrl(prospect: RadarProspect): string {
+  const { body } = buildCourtesyOutreachMessage(prospect);
   const targetPhone = prospect.telefono.replace(/[^\d]/g, '');
   if (targetPhone.length >= 10) {
-    return buildWhatsAppUrl(msg, targetPhone);
+    return buildWhatsAppUrl(body, targetPhone);
   }
-  return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  return `https://wa.me/?text=${encodeURIComponent(body)}`;
+}
+
+export function buildCourtesyMailtoUrl(prospect: RadarProspect): string | null {
+  const email = prospect.correo.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return null;
+  }
+  const { subject, body } = buildCourtesyOutreachMessage(prospect);
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export function buildGoogleInvestigateUrl(prospect: RadarProspect): string {
+  const query = `"${prospect.razonSocial}" Tabasco OR Cancún OR "Quintana Roo" teléfono OR contacto OR LinkedIn`;
+  return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 }
 
 export function buildGoogleMapsSearchUrl(prospect: RadarProspect): string {
   const query = `${prospect.razonSocial} ${prospect.plaza}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
+
+export function mergeProspectLists(
+  imported: RadarProspect[],
+  base: RadarProspect[]
+): RadarProspect[] {
+  const seen = new Set<string>();
+  const combined: RadarProspect[] = [];
+  for (const item of [...imported, ...base]) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      combined.push(item);
+    }
+  }
+  return combined;
+}
+

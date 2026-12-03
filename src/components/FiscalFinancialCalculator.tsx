@@ -3,6 +3,7 @@ import { AlertOctagon, Calculator, Landmark, Percent } from 'lucide-react';
 import { MercantileInterestTab } from './fiscal/MercantileInterestTab';
 import { SatContingencyTab } from './fiscal/SatContingencyTab';
 import { TaxRegimeTab } from './fiscal/TaxRegimeTab';
+import { ShareToolButton } from './ShareToolButton';
 
 type SubTabId = 'impuestos' | 'contingencia' | 'intereses';
 
@@ -50,9 +51,12 @@ export const FiscalFinancialCalculator: React.FC = () => {
             Calculadora Fiscal y Financiera MX
           </h2>
         </div>
-        <p className="text-xs text-slate-500 max-w-md">
-          Estima tus impuestos mensuales por régimen fiscal, proyecta recargos y multas del SAT o calcula intereses moratorios mercantiles sin registro ni captura de datos personales.
-        </p>
+        <div className="flex flex-col sm:items-end gap-2.5 max-w-md">
+          <p className="text-xs text-slate-500 sm:text-right">
+            Estima tus impuestos mensuales por régimen fiscal, proyecta recargos y multas del SAT o calcula intereses moratorios mercantiles sin registro ni captura de datos personales.
+          </p>
+          <ShareToolButton toolId="calculadoras-fiscales" />
+        </div>
       </div>
 
       {/* Barra de pestañas internas limpias */}

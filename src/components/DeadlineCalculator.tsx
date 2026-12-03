@@ -21,6 +21,8 @@ import {
   getTodayISODate,
 } from '../utils/legalCalendar';
 import { runLegalSearchWithGemini } from '../services/geminiClient';
+import { buildDeadlineStrategyWhatsAppUrl } from '../utils/publicToolShare';
+import { ShareToolButton } from './ShareToolButton';
 
 interface SearchGroundingResult {
   text: string;
@@ -144,9 +146,12 @@ export const DeadlineCalculator: React.FC = () => {
             Calculadora de Plazos Fatales en México
           </h2>
         </div>
-        <p className="text-xs text-slate-500 max-w-md">
-          Cómputo real de días hábiles descontando sábados, domingos, inhábiles del Art. 12 CFF / LFT y periodos vacacionales.
-        </p>
+        <div className="flex flex-col sm:items-end gap-2.5 max-w-md">
+          <p className="text-xs text-slate-500 sm:text-right">
+            Cómputo real de días hábiles descontando sábados, domingos, inhábiles del Art. 12 CFF / LFT y periodos vacacionales.
+          </p>
+          <ShareToolButton toolId="plazos" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
@@ -398,14 +403,21 @@ export const DeadlineCalculator: React.FC = () => {
               {/* CTA Principal WhatsApp + Verificación Search Grounding */}
               <div className="pt-2 space-y-3">
                 <a
-                  href={calculation.whatsappUrl}
+                  href={buildDeadlineStrategyWhatsAppUrl({
+                    authorityName: calculation.authority.name,
+                    actName: calculation.act.name,
+                    primaryDays: calculation.act.primaryDays,
+                    deadlineFormatted: formatShortSpanishDate(calculation.deadlineDate),
+                    remainingBusinessDays: calculation.remainingBusinessDays,
+                    isExpired: calculation.isExpired,
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="deadline-whatsapp-cta"
                   className="w-full min-h-[50px] inline-flex items-center justify-center gap-2.5 rounded-lg bg-[#0F172A] px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-[#C5A059]" aria-hidden="true" />
-                  <span>Enviar plazo por WhatsApp y solicitar defensa urgente</span>
+                  <span>Consultar estrategia por WhatsApp</span>
                 </a>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">

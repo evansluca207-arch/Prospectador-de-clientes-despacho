@@ -9,6 +9,7 @@ import {
   handleLegalSearch,
 } from './api/_lib/geminiServer.js';
 import { handleTriggerRadar } from './api/_lib/triggerRadarServer.js';
+import { handleAnalizarDocumento } from './api/_lib/analizarDocumentoServer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +19,14 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 async function startServer() {
   const app = express();
+
+  // Multimodal PDF / screenshot analysis for Estrados & Periódicos Oficiales (needs higher body limit before global 1mb parser)
+  app.post('/api/analizar-documento', express.json({ limit: '6mb' }), async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const result = await handleAnalizarDocumento(req.body);
+    return res.status(result.status).json(result.body);
+  });
+
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
