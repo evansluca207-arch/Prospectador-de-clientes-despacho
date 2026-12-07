@@ -9,7 +9,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS REGIONAL. Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D | Dir: DOÑA FIDENCIA, CENTRO, VILLAHERMOSA,Centro,TABASCO",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "9931763915",
     "correo": "FOTOMAXX3ADM@HOTMAIL.COM"
   },
@@ -23,40 +23,40 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS REGIONAL. Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "DOF-683486",
+    "id": "DOF-767720",
     "empresa": "1 ACJ160118CG9 ARTE CALIDAD JALISCO, S.A. DE C.V.",
     "rfc": "ACJ160118CG9",
     "plaza": "Cancún",
     "fuente": "DOF / Periódicos Oficiales",
     "urgencia": "Alta",
     "impugnable": true,
-    "etapa_procesal": "Impugnable · DOF 04/12/2026 (69-b)",
-    "detalle": "Edición DOF 04/12/2026: ...comunica listado global definitivo en términos del artículo 69-B, párrafo cuarto del Código Fiscal de la Federación OFICIO 500-05-00-00-00-2026-30722 mediante el cual se comunica listado global definitivo en términos del... | Ver nota: https://www.dof.gob.mx/nota_detalle.php?codigo=5806624&fecha=04/12/1926",
-    "fecha_deteccion": "2026-12-04",
+    "etapa_procesal": "Impugnable · DOF 07/12/2026 (69-b)",
+    "detalle": "Edición DOF 07/12/2026: ...comunica listado global definitivo en términos del artículo 69-B, párrafo cuarto del Código Fiscal de la Federación OFICIO 500-05-00-00-00-2026-30722 mediante el cual se comunica listado global definitivo en términos del... | Ver nota: https://www.dof.gob.mx/nota_detalle.php?codigo=5806624&fecha=04/12/1926",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "DOF-348698",
-    "empresa": "1 ACJ160118CG9 ARTE CALIDAD JALISCO, S.A. DE C.V.",
-    "rfc": "ACJ160118CG9",
+    "id": "NEWS-Can-944688",
+    "empresa": "Clausura Profepa obras del proyecto Karma Hotel y Aldea Mayab en Quintana Roo por irregularidades en permisos ambientales - puntod",
+    "rfc": "Alerta PROFEPA",
     "plaza": "Cancún",
     "fuente": "DOF / Periódicos Oficiales",
     "urgencia": "Alta",
     "impugnable": true,
-    "etapa_procesal": "Impugnable · DOF 04/12/2026 (69-b)",
-    "detalle": "Edición DOF 04/12/2026: ...comunica listado global definitivo en términos del artículo 69-B, párrafo cuarto del Código Fiscal de la Federación OFICIO 500-05-00-00-00-2026-30722 mediante el cual se comunica listado global definitivo en términos del... | Ver nota: https://www.dof.gob.mx/nota_detalle.php?codigo=5806624&fecha=04/12/2026",
-    "fecha_deteccion": "2026-12-04",
+    "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+    "detalle": "Alerta PROFEPA (puntodereferencia.mx) (2026-12-07): Clausura Profepa obras del proyecto Karma Hotel y Aldea Mayab en Quintana Roo por irregularidades en permisos ambientales puntodereferencia.mx | Nota completa: https://news.google.com/rss/articles/CBMi8AFBVV95cUxQcnZSRE1OMGJuUmRqbDJXWnVZV0VDWGlTaVhhN1lfVi15T05uZHFNVFY1bjN4b2VzZ2RQV3pZNmdMNnpzX1VQNnRrd0pnXzBPbmpES2lVS2VzalRxSFZuVlVIb3dvSUFEZXVEWkJWSEpzb2NwLXI5YXNGY2FJY1owbkYwWlcxWHpVTUNhYTBjaVZQaVNLUHdGeUp5SUM0TFdLN3BpakdHcklGMGM3dDd5ZzZYOXNOaHoxZTU2TTZuTWZVSE51bjdzazBGOW00NnoxNjdYV21mNlJudENaeTJsNHdpbFpua2hWcVdFbUI3OGw?oc=5",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "NEWS-Can-381782",
+    "id": "NEWS-Can-152857",
     "empresa": "Profepa clausura seis predios por remoción de vegetación forestal en Juan Sarabia, Quintana Roo - Gob MX",
     "rfc": "Alerta PROFEPA",
     "plaza": "Cancún",
@@ -70,7 +70,63 @@
     "correo": ""
   },
   {
-    "id": "NEWS-Can-686011",
+    "id": "NEWS-Vil-790025",
+    "empresa": "Clausura Profepa centro turístico en costa de Centla por actividades ilegales - Quadratín Tabasco",
+    "rfc": "Alerta PROFEPA",
+    "plaza": "Villahermosa",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Alta",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+    "detalle": "Alerta PROFEPA (Quadratín Tabasco) (2026-12-04): Clausura Profepa centro turístico en costa de Centla por actividades ilegales Quadratín Tabasco | Nota completa: https://news.google.com/rss/articles/CBMivgFBVV95cUxPbWdXZ3FiRHh0ZHQyWFJPcUFEbkZWMl9ZWTZlVHJ4NVoxdXNUeTdiUWxIb20xLUwwdUx3d1pqbnE1c2R4ZktoVjNNd0gwRFZ1cG9kMFZ1T0VFamNyNTdVSUtzVEUtWVRlaTRfV3NrZWFqdTlWanJka0l5UUFIVThRZ00tQWtnZ0FCNTlIamV6QXZxSkJ0czNlcGp4V3hES3hNa1dWLUU0alVmNzlHYnIwMllYYjVVVl9yNGJuNEp3?oc=5",
+    "fecha_deteccion": "2026-12-04",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "NEWS-Can-698419",
+    "empresa": "Menonitas en Quintana Roo arrasan 152 hectáreas de selva: Profepa clausura temporalmente el área - Diario de Yucatán",
+    "rfc": "Alerta PROFEPA",
+    "plaza": "Cancún",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Alta",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+    "detalle": "Alerta PROFEPA (Diario de Yucatán) (2026-12-05): Menonitas en Quintana Roo arrasan 152 hectáreas de selva: Profepa clausura temporalmente el área Diario de Yucatán | Nota completa: https://news.google.com/rss/articles/CBMiyAFBVV95cUxQUHVDQ041ZHl6YnVRdWdCSVNXbmlhRk9pLTBVVkJiUjliVVZIdXBMSGtrd1kwWkpDZHVQeDJwY0FjRlM4WHlrYlpSLVVmeVB1aU54ZHowUnVXWEpVMkNRLXh6Q3JmSXowRlduWWlPaGJ3Y2ZhT0NXVFpGYnBkbl9Ub0RCV1pFS2QtQXBwZDk3MUhWWnRtZURwbDVfel9TYjlKZ0ROZHVaUWloYjNCQlJtbVBkTU5iTmF5LXl1ZE1NNnRaYS1QcWVNUg?oc=5",
+    "fecha_deteccion": "2026-12-05",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "NEWS-Can-928701",
+    "empresa": "Profepa clausura dos obras en Quintana Roo por falta de permisos - Quintana Roo Hoy",
+    "rfc": "Alerta PROFEPA",
+    "plaza": "Cancún",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Alta",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+    "detalle": "Alerta PROFEPA (Quintana Roo Hoy) (2026-11-28): Profepa clausura dos obras en Quintana Roo por falta de permisos Quintana Roo Hoy | Nota completa: https://news.google.com/rss/articles/CBMipwFBVV95cUxQNzA3b3VhWVNOM1E1SDVGTWloeEJKTmNoR21ycTdJVzhZX3ZPSFRINnVjREhfRGd4T3ZsaTExeEkyb3pUQmplT0VMVkppcnljUlNockRzS0tEazlpR3FuNklrcks2UXljdnZFR3lqeE9TYjNLeEhpdWhibXAwYlJRc0htRUFuUXo2NmQ2eUVtcUhncGZqNm9lRXVKMy14bmVKUUkteEMxZw?oc=5",
+    "fecha_deteccion": "2026-11-28",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "NEWS-Can-557095",
+    "empresa": "Asentamientos menonitas en Quintana Roo arrastran un historial de sanciones ambientales desde 2016 - 24-horas",
+    "rfc": "Alerta Autoridad Adm.",
+    "plaza": "Cancún",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Alta",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+    "detalle": "Alerta Autoridad Adm. (24-horas) (2026-11-09): Asentamientos menonitas en Quintana Roo arrastran un historial de sanciones ambientales desde 2016 24-horas | Nota completa: https://news.google.com/rss/articles/CBMixgFBVV95cUxNTVV0SG1SbF9ma3lUUnpNMVRsYVhXc1lacDQ1RkdmOW5YU2dfRW1tNHM5UnU1a3FGd0kwOWxXN1VhangxTXhvZzNKRUJacHBqUUJRNGxyQW9uT1N5ZHVlUUphQWstSUQ5TDVPVmR2UzhZY2tQcE9kYzl5dVhBRkZzMjI5S2JkazlBczBETWZRbHFpdlBTb3VsZTJubkpOa2FQRlF0SXVKbU9WS1lmbTR2V1pTRFJWcUxVM3RITlhZUnNNTHA1YkE?oc=5",
+    "fecha_deteccion": "2026-11-09",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "NEWS-Can-750782",
     "empresa": "Profepa clausura actividades en 25 predios de San Isidro Poniente, en Quintana Roo, por el desmonte ilegal de más de 330 hectáreas",
     "rfc": "Alerta PROFEPA",
     "plaza": "Cancún",
@@ -84,16 +140,44 @@
     "correo": ""
   },
   {
-    "id": "NEWS-Can-484156",
-    "empresa": "Profepa clausura seis predios en Quintana Roo por tala ilegal de 152 hectáreas de selva - El Heraldo de México",
+    "id": "NEWS-Can-212005",
+    "empresa": "Fauna silvestre en Quintana Roo: Profepa reubicó 15 animales - Ruptura360",
     "rfc": "Alerta PROFEPA",
     "plaza": "Cancún",
     "fuente": "DOF / Periódicos Oficiales",
     "urgencia": "Alta",
     "impugnable": true,
     "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
-    "detalle": "Alerta PROFEPA (El Heraldo de México) (2026-12-03): Profepa clausura seis predios en Quintana Roo por tala ilegal de 152 hectáreas de selva El Heraldo de México | Nota completa: https://news.google.com/rss/articles/CBMi7gFBVV95cUxPYnkzYzBkbmZWMXVPbUdQN3cyaWc5S1gtTWtoYVB6OXlNdktzMkFONk1sNlJheGpUNTRwZFhNanBiNGlBSFBUdVhBVUtRSWVfZ1Y2dzA3Ujg2bEZIckZ4TUZMWDF1Yzd3ZEhfYXRzbHVqcEtodllBbjI5aTljT0pUZmp5LWdDZ3ZDMy1oWFFZdjVRSDVzNlU5RHc0aWZCX2dLMjRkRm4zbHJZWTROUTB6d0hzcFZ3NE1uZEdQalJHcEljdThWaDNNRGRURWh0bUZEVDBVVGc0YmtMWWQ2Qms4S1d1ZnhUV3diSXprRjZn?oc=5",
-    "fecha_deteccion": "2026-12-03",
+    "detalle": "Alerta PROFEPA (Ruptura360) (2026-11-30): Fauna silvestre en Quintana Roo: Profepa reubicó 15 animales Ruptura360 | Nota completa: https://news.google.com/rss/articles/CBMifEFVX3lxTE5sSEVsTnYyV2hPOEJvX0tPSnRSS3JlX2tOUW0xSnJ3UkFkNjN0eXl6ZWM0Tk83ampnU0VXZHVRR0xMTzNPSzFGM0Y3NzIwQVZOUExQbWktZjdNVUF6YkotNWo1THBhUDZTSTg0TFNOTWpIbERaeUpHeVhGWXk?oc=5",
+    "fecha_deteccion": "2026-11-30",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "NEWS-Can-722723",
+    "empresa": "Profepa sanciona obras irregulares en zonas costeras de Quintana Roo - La Jornada Maya",
+    "rfc": "Alerta PROFEPA",
+    "plaza": "Cancún",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Alta",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+    "detalle": "Alerta PROFEPA (La Jornada Maya) (2026-11-26): Profepa sanciona obras irregulares en zonas costeras de Quintana Roo La Jornada Maya | Nota completa: https://news.google.com/rss/articles/CBMitwFBVV95cUxPOGNpdklfektNTjBvTzZzbm9FTHRqYzNWaVZkVE9rS2VnSWdYVnNOVTQzNmRDZ2E2VGdodThHQi1hSnhHSUlXQVBaSnNjcUxmOTg2WThleVl4WVZMTmI3ckJwY0NjZVJ4Zm1GcE95V1VTZVppZEdnNm5HN1FMd0RMVXUtbEtRaUpnNFozR01XSnF3WnFHQnp0MHh6cnVTQTJkdWNFQnZjX3NfNmxPeG0tYlg2NndsSWc?oc=5",
+    "fecha_deteccion": "2026-11-26",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "NEWS-Can-40880",
+    "empresa": "Resumen de Ruptura360 | Banco del Bienestar; Profepa clausura obras en Quintana Roo y más - Ruptura360",
+    "rfc": "Alerta PROFEPA",
+    "plaza": "Cancún",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Alta",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · Acto Administrativo (Juicio/Amparo)",
+    "detalle": "Alerta PROFEPA (Ruptura360) (2026-11-25): Resumen de Ruptura360 | Banco del Bienestar; Profepa clausura obras en Quintana Roo y más Ruptura360 | Nota completa: https://news.google.com/rss/articles/CBMibkFVX3lxTE1WRm0wVjdOZXNRNUpqMER3ZkVETEZZTlZNcDduZTh1aVBuVUI2cVJybDRsMUs5SFNpUWhVYzFNNkotOUI4dld0ZnlHYTNQVDl5ZUlwNGg1aWpyVGRuZUN6TTQxLXlvdWV5SlpKNzd3?oc=5",
+    "fecha_deteccion": "2026-11-25",
     "telefono": "",
     "correo": ""
   },
@@ -107,7 +191,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -121,7 +205,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -135,7 +219,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -149,7 +233,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -163,7 +247,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -177,7 +261,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -191,7 +275,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -205,7 +289,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -219,7 +303,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -233,7 +317,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -247,7 +331,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -261,7 +345,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -275,7 +359,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -289,7 +373,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -303,7 +387,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -317,7 +401,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -331,7 +415,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -345,7 +429,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -359,7 +443,7 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -373,7 +457,63 @@
     "impugnable": true,
     "etapa_procesal": "Semáforo Verde · 69-B sin DOF (Validar notificación/caducidad)",
     "detalle": "PRESUNTO EFOS NACIONAL (Vigilancia EDOS / clientes Sureste). Oficio: 500-05-2025-39537 de fecha 16 de diciembre de 2025 | Pub. SAT: 16/12/2025 | DOF: N/D",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "DOF-543196",
+    "empresa": "Cuarta Resolución de Modificaciones a las Reglas Generales de Comercio Exterior para 2026 y Anexo 2.",
+    "rfc": "DOF 07/12/2026",
+    "plaza": "Nacional (DOF)",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Alta",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · DOF 07/12/2026 (69-b)",
+    "detalle": "Edición DOF 07/12/2026: ...onforme a los artículos 69 con excepción de la fracción VI, 69-B, cuarto párrafo y 69-B Bis, noveno párrafo del CFF. VI. Contar con certificados de sellos digitales vigentes, así como no encontrarte en alguno de los supu... | Ver nota: https://www.dof.gob.mx/nota_detalle.php?codigo=5806775&fecha=07/12/1926",
+    "fecha_deteccion": "2026-12-07",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "DOF-96079",
+    "empresa": "NOM-050-SC",
+    "rfc": "DOF 07/12/2026",
+    "plaza": "Nacional (DOF)",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Media",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · DOF 07/12/2026 (auditoría)",
+    "detalle": "Edición DOF 07/12/2026: ...s de Generally Accepted Accounting Principles, , incluyendo auditoría externa independiente a cargo de la firma Ernst & Young Audit Ltda. Asimismo, las normas del PUC compartían similitudes con las Normas Internacionales... | Ver nota: https://www.dof.gob.mx/nota_detalle.php?codigo=5805846&fecha=30/11/1926",
+    "fecha_deteccion": "2026-12-07",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "DOF-533925",
+    "empresa": "Acuerdo mediante el cual el rgano Interno de Control en la Comisión Nacional de los Derechos Humanos, en uso d",
+    "rfc": "DOF 07/12/2026",
+    "plaza": "Nacional (DOF)",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Media",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · DOF 07/12/2026 (aviso fiscal)",
+    "detalle": "Edición DOF 07/12/2026: DOF - Diario Oficial de la Federación --> --> Su navagedor no soporta JavaScript! Usuario Clave Entrar ¿Olvidó su usuario? Inicio | Directorio | --> Contacto | Mapa del Sitio | Ayuda . www.dof.gob.mx --> Busqueda Ejemplar de hoy Trámites Servicios Leyes y Regl | Ver nota: https://www.dof.gob.mx/nota_detalle.php?codigo=5806814&fecha=07/12/2026",
+    "fecha_deteccion": "2026-12-07",
+    "telefono": "",
+    "correo": ""
+  },
+  {
+    "id": "DOF-576814",
+    "empresa": "Acuerdo A/OIC/003/2026 por el que se emite el Código de Ética y las Reglas de Integridad de las personas servi",
+    "rfc": "DOF 07/12/2026",
+    "plaza": "Nacional (DOF)",
+    "fuente": "DOF / Periódicos Oficiales",
+    "urgencia": "Media",
+    "impugnable": true,
+    "etapa_procesal": "Impugnable · DOF 07/12/2026 (aviso fiscal)",
+    "detalle": "Edición DOF 07/12/2026: DOF - Diario Oficial de la Federación --> --> Su navagedor no soporta JavaScript! Usuario Clave Entrar ¿Olvidó su usuario? Inicio | Directorio | --> Contacto | Mapa del Sitio | Ayuda . www.dof.gob.mx --> Busqueda Ejemplar de hoy Trámites Servicios Leyes y Regl | Ver nota: https://www.dof.gob.mx/nota_detalle.php?codigo=5806816&fecha=07/12/2026",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -387,7 +527,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -401,7 +541,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -415,7 +555,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -429,7 +569,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -443,7 +583,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -457,7 +597,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -471,7 +611,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -485,7 +625,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -499,7 +639,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/10/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -513,7 +653,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -527,7 +667,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE | Dir: MONTE VISION, CUMBRES, CANCÚN,Benito Juárez,QUINTANA ROO",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "5539190574",
     "correo": "ADMINISTRACION@GLOBALCOLT.NET"
   },
@@ -541,7 +681,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -555,7 +695,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -569,7 +709,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -583,7 +723,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -597,7 +737,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -611,7 +751,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -625,7 +765,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -639,7 +779,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -653,7 +793,7 @@
     "impugnable": false,
     "etapa_procesal": "En cobro / Revisar notificación PAE",
     "detalle": "Crédito fiscal exigible (Art. 69 CFF). Pub: 01/07/2025. Revisar legalidad de notificación y riesgo de embargo/PAE",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -667,7 +807,7 @@
     "impugnable": false,
     "etapa_procesal": "Presunto rezagado · Revisar caducidad o amparo",
     "detalle": "PRESUNTO EFOS REGIONAL. Oficio: 500-05-2020-13676 de fecha 17 de junio de 2020 | Pub. SAT: 17/06/2020 | DOF: 29/06/2020",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -681,7 +821,7 @@
     "impugnable": false,
     "etapa_procesal": "Presunto rezagado · Revisar caducidad o amparo",
     "detalle": "PRESUNTO EFOS REGIONAL. Oficio: 500-05-2020-3239 de fecha 9 de enero de 2020 | Pub. SAT: 09/01/2020 | DOF: 27/01/2020",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
@@ -695,12 +835,12 @@
     "impugnable": false,
     "etapa_procesal": "Presunto rezagado · Revisar caducidad o amparo",
     "detalle": "PRESUNTO EFOS REGIONAL. Oficio: 500-05-2018-8182 de fecha 23 de marzo de 2018 | Pub. SAT: 01/04/2018 | DOF: 18/05/2018",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "PO-DIR-Vil-2026-12-04",
+    "id": "PO-DIR-Vil-2026-12-07",
     "empresa": "PDFs Revisados sin Edictos Fiscales: Periódico Oficial de Tabasco",
     "rfc": "Consulta Estatal",
     "plaza": "Villahermosa",
@@ -709,12 +849,12 @@
     "impugnable": false,
     "etapa_procesal": "Monitoreo diario completado",
     "detalle": "Se revisaron los últimos 3 PDFs sin hallazgos fiscales urgentes hoy. Portal: https://tabasco.gob.mx/PeriodicoOficial",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "PO-DIR-Can-2026-12-04",
+    "id": "PO-DIR-Can-2026-12-07",
     "empresa": "PDFs Revisados sin Edictos Fiscales: Periódico Oficial de Quintana Roo",
     "rfc": "Consulta Estatal",
     "plaza": "Cancún",
@@ -723,12 +863,12 @@
     "impugnable": false,
     "etapa_procesal": "Monitoreo diario completado",
     "detalle": "Se revisaron los últimos 3 PDFs sin hallazgos fiscales urgentes hoy. Portal: http://po.segob.qroo.gob.mx/sitiopo/MicroPO.php",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "EST-DIR-Villahermosa-2026-12-04",
+    "id": "EST-DIR-Villahermosa-2026-12-07",
     "empresa": "Revisión Diaria: Estrados SAT (Tabasco 1)",
     "rfc": "Portal Oficial",
     "plaza": "Villahermosa",
@@ -737,12 +877,12 @@
     "impugnable": false,
     "etapa_procesal": "Verificación manual de estrados (IP México)",
     "detalle": "El portal bloqueó IP extranjera o requiere revisión directa. Abrir portal oficial: https://www.sat.gob.mx/aplicacion/operacion/77770/consulta-las-notificaciones-por-estrados",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   },
   {
-    "id": "EST-DIR-Cancún-2026-12-04",
+    "id": "EST-DIR-Cancún-2026-12-07",
     "empresa": "Revisión Diaria: Estrados SATQ (Quintana Roo)",
     "rfc": "Portal Oficial",
     "plaza": "Cancún",
@@ -751,7 +891,7 @@
     "impugnable": false,
     "etapa_procesal": "Verificación manual de estrados (IP México)",
     "detalle": "El portal bloqueó IP extranjera o requiere revisión directa. Abrir portal oficial: https://www.satq.qroo.gob.mx/",
-    "fecha_deteccion": "2026-12-04",
+    "fecha_deteccion": "2026-12-07",
     "telefono": "",
     "correo": ""
   }
