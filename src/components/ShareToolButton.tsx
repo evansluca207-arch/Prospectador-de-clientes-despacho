@@ -39,7 +39,7 @@ export const ShareToolButton: React.FC<ShareToolButtonProps> = ({ toolId }) => {
   };
 
   const baseClasses =
-    'inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#C5A059] hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0';
+    'inline-flex items-center justify-center gap-2 min-h-[38px] px-3.5 py-1.5 rounded-md border border-[#DFD9CC] dark:border-slate-700 bg-white dark:bg-[#0F1726] text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:border-[#C5A059] hover:text-[#111827] dark:hover:text-white transition-colors whitespace-nowrap shrink-0';
 
   if (!canNativeShare) {
     return (

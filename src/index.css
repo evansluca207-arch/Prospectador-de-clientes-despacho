@@ -2,14 +2,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Playfair Display", Georgia, serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-navy-950: #090F1D;
-  --color-navy-900: #0F172A;
+  --color-paper: #F6F4EF;
+  --color-paper-line: #E4DFD4;
+  --color-ink: #111827;
+  --color-ink-muted: #475569;
+  --color-navy-950: #090E19;
+  --color-navy-900: #0F1726;
   --color-navy-800: #1E293B;
+  --color-brass-700: #7B5D22;
+  --color-brass-600: #8B6A2A;
   --color-gold-500: #C5A059;
-  --color-gold-600: #AE8A43;
+  --color-gold-400: #D8B978;
 }
 
 @layer base {
@@ -17,14 +23,33 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   html.dark {
     color-scheme: dark;
   }
 
-  h1, h2 {
+  body {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
+  }
+
+  .font-serif {
+    font-optical-sizing: auto;
+  }
+
+  /* Optical comfort for light text on dark obsidian backgrounds */
+  html.dark body {
+    letter-spacing: 0.004em;
   }
 
   button:not(:disabled),
@@ -33,10 +58,27 @@
   input[type="date"] {
     cursor: pointer;
   }
+
+  :focus-visible {
+    outline: 2px solid #C5A059;
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Editorial quiet surface utilities */
+.editorial-sheet {
+  border-radius: 0.5rem;
+  border: 1px solid #E4DFD4;
+  background-color: #FFFFFF;
+}
+
+html.dark .editorial-sheet {
+  border-color: #1E293B;
+  background-color: #0F1726;
 }
 
 @media (prefers-reduced-motion: reduce) {

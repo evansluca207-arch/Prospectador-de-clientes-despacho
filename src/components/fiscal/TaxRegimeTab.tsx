@@ -104,24 +104,24 @@ export const TaxRegimeTab: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
       {/* Columna izquierda: Parámetros */}
-      <div className="lg:col-span-5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+      <div className="lg:col-span-5 editorial-sheet p-6 sm:p-8 flex flex-col justify-between gap-6">
         <div className="space-y-6">
           {/* 1. Selector de Régimen Fiscal */}
           <div>
             <label
               htmlFor="fiscal-regime-select"
-              className="block text-sm font-semibold text-slate-900 dark:text-slate-100"
+              className="block text-[14.5px] font-semibold text-[#111827] dark:text-[#F3F0E8]"
             >
               1. Régimen Fiscal del Contribuyente
             </label>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-[13.5px] text-[#5B6270] dark:text-[#9CA3AF] leading-relaxed">
               Selecciona cómo tributas actualmente ante el SAT para aplicar la tarifa o tasa vigente.
             </p>
             <select
               id="fiscal-regime-select"
               value={regimeId}
               onChange={(e) => setRegimeId(e.target.value as TaxRegimeId)}
-              className="mt-2.5 w-full min-h-[46px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+              className="mt-2.5 w-full min-h-[48px] rounded-md border border-[#D4CCC0] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] px-3.5 py-2.5 text-[14.5px] text-[#111827] dark:text-[#F3F0E8] focus:border-[#111827] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 transition-colors"
             >
               {TAX_REGIMES.map((regime) => (
                 <option key={regime.id} value={regime.id}>
@@ -133,28 +133,28 @@ export const TaxRegimeTab: React.FC = () => {
 
           {/* 1B. Selector de Tipo de Cliente (solo Persona Física: RESICO PF o PFAE) */}
           {selectedRegime.isPersonaFisica && (
-            <div className="space-y-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-4">
+            <div className="space-y-4 pt-5 border-t border-[#ECE7DC] dark:border-[#1E293B]">
               <div>
-                <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <span className="block text-[14px] font-semibold text-[#111827] dark:text-[#F3F0E8]">
                   ¿A quién le facturas?
                 </span>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-[13px] text-[#5B6270] dark:text-[#9CA3AF] leading-relaxed">
                   Facturar a una Persona Moral activa retenciones obligatorias de ISR e IVA en el CFDI.
                 </p>
                 <div
                   role="radiogroup"
                   aria-label="¿A quién le facturas?"
-                  className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2"
+                  className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2"
                 >
                   <button
                     type="button"
                     role="radio"
                     aria-checked={clientType === 'pf_publico'}
                     onClick={() => setClientType('pf_publico')}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
+                    className={`min-h-[44px] px-3 py-2 rounded-md border text-[13px] font-medium flex items-center justify-center gap-2 transition-colors ${
                       clientType === 'pf_publico'
-                        ? 'border-[#0F172A] dark:border-[#C5A059] bg-[#0F172A] dark:bg-[#C5A059] text-white dark:text-[#0F172A]'
-                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1220] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'border-[#111827] dark:border-[#C5A059] bg-[#111827] dark:bg-[#C5A059] text-[#F9F7F2] dark:text-[#090E19]'
+                        : 'border-[#DFD9CC] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] text-[#374151] dark:text-[#CBD5E1] hover:border-[#C5A059]'
                     }`}
                   >
                     <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -165,15 +165,15 @@ export const TaxRegimeTab: React.FC = () => {
                     role="radio"
                     aria-checked={clientType === 'pm_empresa'}
                     onClick={() => setClientType('pm_empresa')}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
+                    className={`min-h-[44px] px-3 py-2 rounded-md border text-[13px] font-medium flex items-center justify-center gap-2 transition-colors ${
                       clientType === 'pm_empresa'
-                        ? 'border-[#0F172A] dark:border-[#C5A059] bg-[#0F172A] dark:bg-[#C5A059] text-white dark:text-[#0F172A]'
-                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1220] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'border-[#111827] dark:border-[#C5A059] bg-[#111827] dark:bg-[#C5A059] text-[#F9F7F2] dark:text-[#090E19]'
+                        : 'border-[#DFD9CC] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] text-[#374151] dark:text-[#CBD5E1] hover:border-[#C5A059]'
                     }`}
                   >
                     <Building2
                       className={`w-3.5 h-3.5 shrink-0 ${
-                        clientType === 'pm_empresa' ? 'text-[#C5A059] dark:text-[#0F172A]' : ''
+                        clientType === 'pm_empresa' ? 'text-[#C5A059] dark:text-[#090E19]' : ''
                       }`}
                       aria-hidden="true"
                     />
@@ -184,10 +184,10 @@ export const TaxRegimeTab: React.FC = () => {
 
               {/* Selector de Tipo de Operación (solo si factura a Persona Moral) */}
               {clientType === 'pm_empresa' && (
-                <div className="pt-3 border-t border-slate-200 dark:border-slate-700">
+                <div className="pt-3 border-t border-[#ECE7DC] dark:border-[#1E293B]">
                   <label
                     htmlFor="fiscal-operation-select"
-                    className="block text-xs font-semibold text-slate-900 dark:text-slate-100"
+                    className="block text-[13.5px] font-semibold text-[#111827] dark:text-[#F3F0E8]"
                   >
                     Tipo de operación facturada a la empresa
                   </label>
@@ -195,7 +195,7 @@ export const TaxRegimeTab: React.FC = () => {
                     id="fiscal-operation-select"
                     value={operationType}
                     onChange={(e) => setOperationType(e.target.value as OperationType)}
-                    className="mt-2 w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                    className="mt-2 w-full min-h-[46px] rounded-md border border-[#D4CCC0] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] px-3 py-2 text-[13.5px] text-[#111827] dark:text-[#F3F0E8] focus:border-[#111827] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 transition-colors"
                   >
                     {OPERATION_TYPES.map((op) => (
                       <option key={op.id} value={op.id}>
@@ -203,7 +203,7 @@ export const TaxRegimeTab: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                  <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="mt-2 text-[13px] text-[#5B6270] dark:text-[#9CA3AF] leading-relaxed">
                     {selectedOperation.description}
                   </p>
                 </div>
@@ -212,25 +212,25 @@ export const TaxRegimeTab: React.FC = () => {
           )}
 
           {/* 2. Selector de Modo de Captura + Campo de monto */}
-          <div className="space-y-3">
+          <div className="space-y-3.5 pt-5 border-t border-[#ECE7DC] dark:border-[#1E293B]">
             <div>
-              <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <span className="block text-[13px] font-semibold text-[#374151] dark:text-[#CBD5E1]">
                 El monto que ingreso es:
               </span>
               <div
                 role="radiogroup"
                 aria-label="El monto que ingreso es"
-                className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800"
+                className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1 p-1 bg-[#ECE8DF] dark:bg-[#090E19] rounded-md border border-[#DFD9CC] dark:border-[#1E293B]"
               >
                 <button
                   type="button"
                   role="radio"
                   aria-checked={amountInputMode === 'subtotal'}
                   onClick={() => setAmountInputMode('subtotal')}
-                  className={`min-h-[40px] px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[40px] px-2.5 py-1.5 rounded text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     amountInputMode === 'subtotal'
-                      ? 'bg-[#0F172A] dark:bg-[#1E293B] text-white shadow-xs dark:ring-1 dark:ring-[#C5A059]/50'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#111827] text-[#F9F7F2] dark:bg-[#1E293B] dark:text-[#F3F0E8] dark:ring-1 dark:ring-[#C5A059]/45'
+                      : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white'
                   }`}
                 >
                   Importe Base (Subtotal)
@@ -240,10 +240,10 @@ export const TaxRegimeTab: React.FC = () => {
                   role="radio"
                   aria-checked={amountInputMode === 'net_bank'}
                   onClick={() => setAmountInputMode('net_bank')}
-                  className={`min-h-[40px] px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[40px] px-2.5 py-1.5 rounded text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     amountInputMode === 'net_bank'
-                      ? 'bg-[#0F172A] dark:bg-[#1E293B] text-white shadow-xs dark:ring-1 dark:ring-[#C5A059]/50'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#111827] text-[#F9F7F2] dark:bg-[#1E293B] dark:text-[#F3F0E8] dark:ring-1 dark:ring-[#C5A059]/45'
+                      : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white'
                   }`}
                 >
                   Total Neto a Recibir en Banco
@@ -254,7 +254,7 @@ export const TaxRegimeTab: React.FC = () => {
             <div>
               <label
                 htmlFor="fiscal-income-input"
-                className="block text-sm font-semibold text-slate-900 dark:text-slate-100"
+                className="block text-[14.5px] font-semibold text-[#111827] dark:text-[#F3F0E8]"
               >
                 2.{' '}
                 {amountInputMode === 'net_bank'
@@ -264,7 +264,7 @@ export const TaxRegimeTab: React.FC = () => {
               <div className="mt-2 relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-mono text-slate-400 dark:text-slate-500"
+                  className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[14.5px] font-mono text-[#6B7280] dark:text-[#64748B]"
                 >
                   $
                 </span>
@@ -277,23 +277,23 @@ export const TaxRegimeTab: React.FC = () => {
                   placeholder={amountInputMode === 'net_bank' ? 'Ej. 50000' : 'Ej. 120000'}
                   value={incomeInput}
                   onChange={(e) => setIncomeInput(e.target.value)}
-                  className="w-full min-h-[46px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] pl-8 pr-14 py-2.5 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                  className="w-full min-h-[48px] rounded-md border border-[#D4CCC0] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] pl-8 pr-14 py-2.5 text-[15px] font-mono tabular-nums text-[#111827] dark:text-[#F3F0E8] focus:border-[#111827] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 transition-colors"
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-mono text-slate-400 dark:text-slate-500"
+                  className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-[12px] font-mono text-[#6B7280] dark:text-[#64748B]"
                 >
                   MXN
                 </span>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-500 dark:text-slate-400">Montos rápidos:</span>
+                <span className="text-[13px] text-[#5B6270] dark:text-[#9CA3AF]">Montos rápidos:</span>
                 {incomePresets.map((preset) => (
                   <button
                     key={preset.value}
                     type="button"
                     onClick={() => setIncomeInput(preset.value)}
-                    className="min-h-[34px] px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-mono tabular-nums font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
+                    className="min-h-[34px] px-3 py-1 rounded-md border border-[#DFD9CC] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] text-[13px] font-mono tabular-nums font-medium text-[#374151] dark:text-[#CBD5E1] hover:border-[#C5A059] hover:text-[#111827] dark:hover:text-white transition-colors whitespace-nowrap"
                   >
                     {preset.label}
                   </button>
@@ -307,14 +307,14 @@ export const TaxRegimeTab: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="fiscal-expenses-input"
-                className={`block text-sm font-semibold ${
-                  selectedRegime.allowsIsrDeductions ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'
+                className={`block text-[14.5px] font-semibold ${
+                  selectedRegime.allowsIsrDeductions ? 'text-[#111827] dark:text-[#F3F0E8]' : 'text-[#6B7280] dark:text-[#9CA3AF]'
                 }`}
               >
                 3. Gastos deducibles mensuales (MXN)
               </label>
               {!selectedRegime.allowsIsrDeductions && (
-                <span className="text-xs font-medium text-[#9A7A3A] dark:text-[#D9BA78]">
+                <span className="text-[12.5px] font-medium text-[#856526] dark:text-[#D8B978]">
                   No aplica en RESICO PF
                 </span>
               )}
@@ -322,7 +322,7 @@ export const TaxRegimeTab: React.FC = () => {
             <div className="mt-2 relative">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-mono text-slate-400 dark:text-slate-500"
+                className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[14.5px] font-mono text-[#6B7280] dark:text-[#64748B]"
               >
                 $
               </span>
@@ -338,16 +338,16 @@ export const TaxRegimeTab: React.FC = () => {
                 }
                 value={selectedRegime.allowsIsrDeductions ? expensesInput : ''}
                 onChange={(e) => setExpensesInput(e.target.value)}
-                className="w-full min-h-[46px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] pl-8 pr-14 py-2.5 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:cursor-not-allowed"
+                className="w-full min-h-[48px] rounded-md border border-[#D4CCC0] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] pl-8 pr-14 py-2.5 text-[15px] font-mono tabular-nums text-[#111827] dark:text-[#F3F0E8] focus:border-[#111827] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 disabled:bg-[#EFECE4] dark:disabled:bg-[#131B2C]/60 disabled:text-[#8A8F99] dark:disabled:text-[#64748B] disabled:cursor-not-allowed transition-colors"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-mono text-slate-400 dark:text-slate-500"
+                className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-[12px] font-mono text-[#6B7280] dark:text-[#64748B]"
               >
                 MXN
               </span>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="mt-2 text-[13px] text-[#5B6270] dark:text-[#9CA3AF] leading-relaxed">
               {selectedRegime.allowsIsrDeductions
                 ? 'Deducciones autorizadas con CFDI y método de pago bancarizado; también acreditan el IVA del periodo.'
                 : 'En RESICO Persona Física el ISR se calcula directamente sobre ingresos brutos cobrados (sin restar deducciones). Conserva tus CFDI de gastos para acreditar IVA.'}
@@ -356,7 +356,7 @@ export const TaxRegimeTab: React.FC = () => {
 
           {/* 4. Selector de IVA */}
           <div>
-            <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <span className="block text-[14.5px] font-semibold text-[#111827] dark:text-[#F3F0E8]">
               4. Tasa de IVA aplicable
             </span>
             <div
@@ -373,10 +373,10 @@ export const TaxRegimeTab: React.FC = () => {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setIvaOption(opt.id)}
-                    className={`min-h-[44px] px-2.5 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`min-h-[44px] px-2.5 py-2 rounded-md border text-[13px] font-medium transition-colors whitespace-nowrap ${
                       active
-                        ? 'border-[#0F172A] dark:border-[#C5A059] bg-[#0F172A] dark:bg-[#C5A059] text-white dark:text-[#0F172A]'
-                        : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+                        ? 'border-[#111827] dark:border-[#C5A059] bg-[#111827] dark:bg-[#C5A059] text-[#F9F7F2] dark:text-[#090E19]'
+                        : 'border-[#DFD9CC] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] text-[#374151] dark:text-[#CBD5E1] hover:border-[#C5A059]'
                     }`}
                   >
                     {opt.shortLabel}
@@ -385,24 +385,24 @@ export const TaxRegimeTab: React.FC = () => {
               })}
             </div>
             {selectedIva.note && (
-              <div className="mt-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 p-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed flex items-start gap-2">
-                <Info className="w-3.5 h-3.5 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="mt-3 rounded-md bg-[#F6F4EF]/85 dark:bg-[#0B111E]/75 px-3.5 py-3 text-[13px] text-[#3F4652] dark:text-[#CBD5E1] leading-relaxed flex items-start gap-2">
+                <Info className="w-4 h-4 text-[#856526] dark:text-[#D8B978] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{selectedIva.note}</span>
               </div>
             )}
           </div>
 
           {/* 5. Switch opcional IEPS */}
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="pt-5 border-t border-[#ECE7DC] dark:border-[#1E293B] space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <label
                   htmlFor="ieps-switch"
-                  className="text-sm font-semibold text-slate-900 dark:text-slate-100 cursor-pointer"
+                  className="text-[14.5px] font-semibold text-[#111827] dark:text-[#F3F0E8] cursor-pointer"
                 >
                   ¿Aplica IEPS?
                 </label>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-[13px] text-[#5B6270] dark:text-[#9CA3AF]">
                   Impuesto Especial sobre Producción y Servicios (alimentos, bebidas, combustibles).
                 </p>
               </div>
@@ -413,7 +413,7 @@ export const TaxRegimeTab: React.FC = () => {
                 aria-checked={applyIeps}
                 onClick={() => setApplyIeps((prev) => !prev)}
                 className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] ${
-                  applyIeps ? 'bg-[#0F172A] dark:bg-[#C5A059]' : 'bg-slate-300 dark:bg-slate-700'
+                  applyIeps ? 'bg-[#111827] dark:bg-[#C5A059]' : 'bg-[#D4CCC0] dark:bg-[#334155]'
                 }`}
               >
                 <span className="sr-only">Activar cálculo de IEPS</span>
@@ -431,7 +431,7 @@ export const TaxRegimeTab: React.FC = () => {
                 <div>
                   <label
                     htmlFor="ieps-rate-select"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    className="block text-[13px] font-semibold text-[#374151] dark:text-[#CBD5E1]"
                   >
                     Categoría o tasa de IEPS
                   </label>
@@ -439,7 +439,7 @@ export const TaxRegimeTab: React.FC = () => {
                     id="ieps-rate-select"
                     value={iepsPreset}
                     onChange={(e) => setIepsPreset(e.target.value as IepsPresetId)}
-                    className="mt-1.5 w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                    className="mt-1.5 w-full min-h-[46px] rounded-md border border-[#D4CCC0] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] px-3 py-2 text-[13.5px] text-[#111827] dark:text-[#F3F0E8] focus:border-[#111827] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 transition-colors"
                   >
                     {IEPS_PRESETS.map((preset) => (
                       <option key={preset.id} value={preset.id}>
@@ -447,7 +447,7 @@ export const TaxRegimeTab: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="mt-1.5 text-[13px] text-[#5B6270] dark:text-[#9CA3AF] leading-relaxed">
                     {selectedIepsPreset.detail}
                   </p>
                 </div>
@@ -456,7 +456,7 @@ export const TaxRegimeTab: React.FC = () => {
                   <div>
                     <label
                       htmlFor="ieps-custom-rate"
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      className="block text-[13px] font-semibold text-[#374151] dark:text-[#CBD5E1]"
                     >
                       Tasa IEPS personalizada (%)
                     </label>
@@ -470,11 +470,11 @@ export const TaxRegimeTab: React.FC = () => {
                         step="0.5"
                         value={customIepsInput}
                         onChange={(e) => setCustomIepsInput(e.target.value)}
-                        className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3.5 pr-10 py-2 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                        className="w-full min-h-[46px] rounded-md border border-[#D4CCC0] dark:border-[#2A3447] bg-[#FAF9F6] dark:bg-[#0B111E] px-3.5 pr-10 py-2 text-[14.5px] font-mono tabular-nums text-[#111827] dark:text-[#F3F0E8] focus:border-[#111827] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 transition-colors"
                       />
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-mono text-slate-400 dark:text-slate-500"
+                        className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-[13px] font-mono text-[#6B7280] dark:text-[#64748B]"
                       >
                         %
                       </span>
@@ -488,22 +488,22 @@ export const TaxRegimeTab: React.FC = () => {
       </div>
 
       {/* Columna derecha: Panel de resultados */}
-      <div className="lg:col-span-7 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+      <div className="lg:col-span-7 editorial-sheet p-6 sm:p-8 flex flex-col justify-between gap-6">
         {!hasValidIncome ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center py-12 space-y-2">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="font-serif text-xl font-medium text-[#111827] dark:text-[#F3F0E8]">
               Ingresa tus ingresos mensuales para estimar impuestos
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md">
+            <p className="text-[14.5px] text-[#5B6270] dark:text-[#9CA3AF] max-w-md leading-relaxed">
               Captura un monto mayor a cero en pesos mexicanos (MXN) para ver el desglose estimado de ISR, IVA, IEPS, retenciones CFDI y tasa efectiva.
             </p>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Total estimado a pagar al SAT */}
-            <div className="rounded-lg bg-[#0F172A] dark:bg-[#0B1220] dark:border dark:border-[#C5A059]/30 text-white p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-                <span className="font-medium text-[#D9BA78]">
+            <div className="rounded-md bg-[#0E1525] dark:bg-[#080C15] border border-[#1E293B] text-white p-6 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#CBD5E1]">
+                <span className="font-medium text-[#D8B978]">
                   {result.regime.name}
                   {result.cfdi.active ? ' · Factura a Persona Moral' : ''}
                 </span>
@@ -512,27 +512,27 @@ export const TaxRegimeTab: React.FC = () => {
                 </span>
               </div>
 
-              <div className="mt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-4 border-t border-white/10">
+              <div className="mt-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-5 border-t border-white/10">
                 <div>
                   <p
                     data-testid="tax-sat-status-label"
-                    className="text-xs text-slate-300 flex items-center gap-1.5"
+                    className="text-[13px] text-[#CBD5E1] flex items-center gap-1.5"
                   >
                     {result.satBalanceStatus === 'saldo_a_favor' && (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
                     )}
                     <span>{satStatusLabel}</span>
                   </p>
                   <p
                     data-testid="tax-total-estimated"
-                    className="mt-1 font-mono tabular-nums text-3xl sm:text-4xl font-semibold tracking-tight text-white"
+                    className="mt-1.5 font-mono tabular-nums text-3xl sm:text-[2.4rem] font-semibold tracking-tight leading-none text-white"
                   >
                     {formatMXN(result.totalEstimatedTax)}
                   </p>
                   {result.totalCreditBalance > 0 && (
                     <p
                       data-testid="tax-credit-balance-note"
-                      className="mt-1.5 text-xs text-emerald-300 font-mono tabular-nums"
+                      className="mt-2 text-[13px] text-emerald-300 font-mono tabular-nums"
                     >
                       Saldo a favor acumulado: {formatMXN(result.totalCreditBalance)} (ISR{' '}
                       {formatMXN(result.isrCreditBalance)} · IVA {formatMXN(result.ivaCreditBalance)})
@@ -541,12 +541,12 @@ export const TaxRegimeTab: React.FC = () => {
                 </div>
 
                 <div className="sm:text-right">
-                  <p className="text-xs text-slate-300">
+                  <p className="text-[13px] text-[#CBD5E1]">
                     {result.cfdi.active ? 'Pago neto SAT s/ ingresos' : 'Carga fiscal efectiva'}
                   </p>
                   <p
                     data-testid="tax-effective-rate"
-                    className="mt-1 font-mono tabular-nums text-xl font-semibold text-[#D9BA78]"
+                    className="mt-1 font-mono tabular-nums text-2xl font-semibold text-[#D8B978]"
                   >
                     {formatPercent(result.effectiveTotalRatePercent)}
                   </p>
@@ -554,43 +554,43 @@ export const TaxRegimeTab: React.FC = () => {
               </div>
             </div>
 
-            {/* PANEL: Desglose de Factura (CFDI) y Retenciones (visible en factura a Persona Moral o en modo cálculo inverso) */}
+            {/* PANEL: Desglose de Factura (CFDI) y Retenciones como libro editorial */}
             {result.cfdi.showCard && (
               <div
                 data-testid="cfdi-withholding-card"
-                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 overflow-hidden"
+                className="pt-2 space-y-3"
               >
-                <div className="px-5 py-3.5 bg-white dark:bg-[#0B1220] border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    <FileText className="w-4 h-4 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E4DFD4] dark:border-[#1E293B]">
+                  <div className="flex items-center gap-2 font-serif text-[1.1rem] font-semibold text-[#111827] dark:text-[#F3F0E8]">
+                    <FileText className="w-4 h-4 text-[#856526] dark:text-[#D8B978] shrink-0" aria-hidden="true" />
                     <span>
                       {result.cfdi.active
                         ? 'Desglose de Factura (CFDI) y Retenciones'
                         : 'Desglose de Factura (CFDI)'}
                     </span>
                   </div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                  <span className="text-[12.5px] font-mono text-[#5B6270] dark:text-[#9CA3AF]">
                     {result.cfdi.isReverseCalculated
                       ? `Cálculo inverso · Factor ${result.cfdi.netFactor.toFixed(6)}`
                       : selectedOperation.shortLabel}
                   </span>
                 </div>
 
-                <div className="px-5 py-4 divide-y divide-slate-200/80 dark:divide-slate-800 text-xs sm:text-sm">
+                <div className="divide-y divide-[#ECE7DC] dark:divide-[#1E293B] text-[14px]">
                   <div
                     data-testid="cfdi-subtotal-row"
                     className={
                       result.cfdi.isReverseCalculated
-                        ? 'py-2.5 -mx-2 px-2 rounded-md bg-[#C5A059]/12 dark:bg-[#C5A059]/15 border border-[#C5A059]/35 flex flex-wrap items-center justify-between gap-2'
-                        : 'py-2 flex items-center justify-between gap-4'
+                        ? 'py-3 -mx-3 px-3 rounded-md bg-[#F8F3E8] dark:bg-[#162033] flex flex-wrap items-center justify-between gap-2'
+                        : 'py-2.5 flex items-center justify-between gap-4'
                     }
                   >
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span
                         className={
                           result.cfdi.isReverseCalculated
-                            ? 'font-semibold text-[#0F172A] dark:text-white'
-                            : 'text-slate-600 dark:text-slate-300'
+                            ? 'font-semibold text-[#111827] dark:text-white'
+                            : 'text-[#3F4652] dark:text-[#CBD5E1]'
                         }
                       >
                         (+) Subtotal a facturar
@@ -598,7 +598,7 @@ export const TaxRegimeTab: React.FC = () => {
                       {result.cfdi.isReverseCalculated && (
                         <span
                           data-testid="cfdi-reverse-subtotal-label"
-                          className="text-xs font-semibold text-[#9A7A3A] dark:text-[#D9BA78]"
+                          className="text-[12.5px] font-semibold text-[#856526] dark:text-[#D8B978]"
                         >
                           · Monto a poner en tu factura
                         </span>
@@ -608,29 +608,29 @@ export const TaxRegimeTab: React.FC = () => {
                       data-testid="cfdi-subtotal-amount"
                       className={`font-mono tabular-nums ${
                         result.cfdi.isReverseCalculated
-                          ? 'text-base font-bold text-[#0F172A] dark:text-white'
-                          : 'font-medium text-slate-900 dark:text-slate-100'
+                          ? 'text-[1.05rem] font-semibold text-[#111827] dark:text-white'
+                          : 'font-medium text-[#111827] dark:text-[#F3F0E8]'
                       }`}
                     >
                       {formatMXN(result.cfdi.subtotal)}
                     </span>
                   </div>
 
-                  <div className="py-2 flex items-center justify-between gap-4">
-                    <span className="text-slate-600 dark:text-slate-300">
+                  <div className="py-2.5 flex items-center justify-between gap-4">
+                    <span className="text-[#3F4652] dark:text-[#CBD5E1]">
                       (+) IVA Trasladado ({result.ivaRatePercent}%)
                     </span>
-                    <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
+                    <span className="font-mono tabular-nums font-medium text-[#111827] dark:text-[#F3F0E8]">
                       {formatMXN(result.cfdi.ivaTrasladado)}
                     </span>
                   </div>
 
                   {result.iepsEnabled && (
-                    <div className="py-2 flex items-center justify-between gap-4">
-                      <span className="text-slate-600 dark:text-slate-300">
+                    <div className="py-2.5 flex items-center justify-between gap-4">
+                      <span className="text-[#3F4652] dark:text-[#CBD5E1]">
                         (+) IEPS ({formatPercent(result.iepsRatePercent, 1)})
                       </span>
-                      <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
+                      <span className="font-mono tabular-nums font-medium text-[#111827] dark:text-[#F3F0E8]">
                         {formatMXN(result.cfdi.iepsAmount)}
                       </span>
                     </div>
@@ -638,17 +638,17 @@ export const TaxRegimeTab: React.FC = () => {
 
                   {result.cfdi.active && (
                     <>
-                      <div className="py-2 flex items-center justify-between gap-4">
-                        <span className="text-slate-700 dark:text-slate-200">
+                      <div className="py-2.5 flex items-center justify-between gap-4">
+                        <span className="text-[#374151] dark:text-[#E5E7EB]">
                           (-) Retención de ISR{' '}
-                          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                          <span className="font-mono text-[12.5px] text-[#5B6270] dark:text-[#9CA3AF]">
                             ({result.cfdi.isrRetentionLabel})
                           </span>
                         </span>
                         <span
                           data-testid="cfdi-isr-retained"
                           className={`font-mono tabular-nums font-medium ${
-                            result.cfdi.isrRetainedAmount > 0 ? 'text-amber-800 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'
+                            result.cfdi.isrRetainedAmount > 0 ? 'text-amber-800 dark:text-amber-300' : 'text-[#6B7280] dark:text-[#9CA3AF]'
                           }`}
                         >
                           {result.cfdi.isrRetainedAmount > 0
@@ -657,17 +657,17 @@ export const TaxRegimeTab: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="py-2 flex items-center justify-between gap-4">
-                        <span className="text-slate-700 dark:text-slate-200">
+                      <div className="py-2.5 flex items-center justify-between gap-4">
+                        <span className="text-[#374151] dark:text-[#E5E7EB]">
                           (-) Retención de IVA{' '}
-                          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                          <span className="font-mono text-[12.5px] text-[#5B6270] dark:text-[#9CA3AF]">
                             ({result.cfdi.ivaRetentionLabel})
                           </span>
                         </span>
                         <span
                           data-testid="cfdi-iva-retained"
                           className={`font-mono tabular-nums font-medium ${
-                            result.cfdi.ivaRetainedAmount > 0 ? 'text-amber-800 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'
+                            result.cfdi.ivaRetainedAmount > 0 ? 'text-amber-800 dark:text-amber-300' : 'text-[#6B7280] dark:text-[#9CA3AF]'
                           }`}
                         >
                           {result.cfdi.ivaRetainedAmount > 0
@@ -678,13 +678,13 @@ export const TaxRegimeTab: React.FC = () => {
                     </>
                   )}
 
-                  <div className="pt-3 mt-1 flex items-center justify-between gap-4">
-                    <span className="font-semibold text-[#0F172A] dark:text-white">
+                  <div className="pt-3.5 mt-1 flex items-center justify-between gap-4">
+                    <span className="font-semibold text-[#111827] dark:text-white">
                       (=) Total Neto a Recibir en Banco
                     </span>
                     <span
                       data-testid="cfdi-net-bank-total"
-                      className="font-mono tabular-nums text-lg font-bold text-[#0F172A] dark:text-[#D9BA78]"
+                      className="font-mono tabular-nums text-[1.2rem] font-semibold text-[#111827] dark:text-[#D8B978]"
                     >
                       {formatMXN(result.cfdi.netBankTotal)}
                     </span>
@@ -697,31 +697,31 @@ export const TaxRegimeTab: React.FC = () => {
             {result.resicoCapWarning && (
               <div
                 role="alert"
-                className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/80 dark:bg-amber-950/35 p-4 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2.5 leading-relaxed"
+                className="rounded-md border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/80 dark:bg-amber-950/25 p-4 text-[13.5px] text-amber-900 dark:text-amber-300 flex items-start gap-2.5 leading-relaxed"
               >
                 <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{result.resicoCapWarning}</span>
               </div>
             )}
 
-            {/* Tarjetas de desglose mensual ante el SAT */}
+            {/* Desglose mensual ante el SAT con filetes editoriales */}
             <div
               className={`grid grid-cols-1 ${
                 result.iepsEnabled ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
-              } gap-4`}
+              } gap-6 py-5 border-y border-[#E4DFD4] dark:border-[#1E293B]`}
             >
               {/* ISR */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-4 space-y-1.5">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="space-y-1.5">
+                <p className="text-[12.5px] font-medium text-[#5B6270] dark:text-[#9CA3AF]">
                   {result.cfdi.active ? 'ISR neto a pagar SAT' : 'ISR estimado'}
                 </p>
                 <p
                   data-testid="tax-isr-amount"
-                  className="font-mono tabular-nums text-xl font-semibold text-slate-900 dark:text-slate-100"
+                  className="font-mono tabular-nums text-[1.4rem] font-semibold text-[#111827] dark:text-[#F3F0E8]"
                 >
                   {formatMXN(result.isrPayable)}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                <p className="text-[12.5px] text-[#4B5563] dark:text-[#CBD5E1] leading-relaxed">
                   {result.isrRetained > 0 ? (
                     result.isrCreditBalance > 0 ? (
                       <span className="text-emerald-700 dark:text-emerald-400 font-medium">
@@ -749,8 +749,8 @@ export const TaxRegimeTab: React.FC = () => {
               </div>
 
               {/* IVA */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-4 space-y-1.5">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="space-y-1.5">
+                <p className="text-[12.5px] font-medium text-[#5B6270] dark:text-[#9CA3AF]">
                   {result.regime.allowsIsrDeductions || result.ivaRetained > 0
                     ? 'IVA neto a pagar SAT'
                     : 'IVA trasladado'}{' '}
@@ -758,11 +758,11 @@ export const TaxRegimeTab: React.FC = () => {
                 </p>
                 <p
                   data-testid="tax-iva-amount"
-                  className="font-mono tabular-nums text-xl font-semibold text-slate-900 dark:text-slate-100"
+                  className="font-mono tabular-nums text-[1.4rem] font-semibold text-[#111827] dark:text-[#F3F0E8]"
                 >
                   {formatMXN(result.ivaPayable)}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                <p className="text-[12.5px] text-[#4B5563] dark:text-[#CBD5E1] leading-relaxed">
                   {result.ivaRatePercent === 0 ? (
                     'Operación gravada al 0% o exenta.'
                   ) : result.ivaCreditBalance > 0 ? (
@@ -793,47 +793,47 @@ export const TaxRegimeTab: React.FC = () => {
 
               {/* IEPS condicional */}
               {result.iepsEnabled && (
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-4 space-y-1.5">
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="space-y-1.5">
+                  <p className="text-[12.5px] font-medium text-[#5B6270] dark:text-[#9CA3AF]">
                     IEPS ({formatPercent(result.iepsRatePercent, 1)})
                   </p>
                   <p
                     data-testid="tax-ieps-amount"
-                    className="font-mono tabular-nums text-xl font-semibold text-slate-900 dark:text-slate-100"
+                    className="font-mono tabular-nums text-[1.4rem] font-semibold text-[#111827] dark:text-[#F3F0E8]"
                   >
                     {formatMXN(result.iepsAmount)}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">Aplicado sobre base gravable mensual.</p>
+                  <p className="text-[12.5px] text-[#4B5563] dark:text-[#CBD5E1]">Aplicado sobre base gravable mensual.</p>
                 </div>
               )}
 
               {/* Tasa efectiva aplicada */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-4 space-y-1.5">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tasa efectiva ISR</p>
-                <p className="font-mono tabular-nums text-xl font-semibold text-[#9A7A3A] dark:text-[#D9BA78]">
+              <div className="space-y-1.5">
+                <p className="text-[12.5px] font-medium text-[#5B6270] dark:text-[#9CA3AF]">Tasa efectiva ISR</p>
+                <p className="font-mono tabular-nums text-[1.4rem] font-semibold text-[#856526] dark:text-[#D8B978]">
                   {formatPercent(result.effectiveIsrRatePercent)}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums">
+                <p className="text-[12.5px] text-[#4B5563] dark:text-[#CBD5E1] font-mono tabular-nums">
                   Pago neto SAT: {formatPercent(result.effectiveTotalRatePercent)} s/ ingresos
                 </p>
               </div>
             </div>
 
-            {/* Caja desplegable: Explicación Legal Breve */}
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1220] overflow-hidden">
+            {/* Desplegable: Explicación Legal Breve */}
+            <div className="border-b border-[#E4DFD4] dark:border-[#1E293B]">
               <button
                 type="button"
                 aria-expanded={legalExplanationOpen}
                 aria-controls="fiscal-legal-explanation"
                 onClick={() => setLegalExplanationOpen((prev) => !prev)}
-                className="w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                className="w-full min-h-[48px] py-3 flex items-center justify-between gap-3 text-left hover:text-[#856526] dark:hover:text-[#D8B978] transition-colors"
               >
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  <BookOpen className="w-4 h-4 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#111827] dark:text-[#F3F0E8]">
+                  <BookOpen className="w-4 h-4 text-[#856526] dark:text-[#D8B978] shrink-0" aria-hidden="true" />
                   <span>Explicación Legal Breve ({result.regime.shortName})</span>
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-[#5B6270] dark:text-[#9CA3AF] transition-transform duration-200 ${
                     legalExplanationOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -843,26 +843,26 @@ export const TaxRegimeTab: React.FC = () => {
               {legalExplanationOpen && (
                 <div
                   id="fiscal-legal-explanation"
-                  className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-2.5"
+                  className="pb-5 pt-2 text-[13.5px] text-[#3F4652] dark:text-[#CBD5E1] leading-relaxed space-y-3"
                 >
                   <p>
-                    <strong className="text-slate-900 dark:text-white">Funcionamiento: </strong>
+                    <strong className="text-[#111827] dark:text-white">Funcionamiento: </strong>
                     {result.regime.briefExplanation}
                   </p>
                   <p>
-                    <strong className="text-slate-900 dark:text-white">Fundamento general: </strong>
+                    <strong className="text-[#111827] dark:text-white">Fundamento general: </strong>
                     {result.regime.legalBasis}.
                   </p>
                   {selectedRegime.isPersonaFisica && (
                     <p>
-                      <strong className="text-slate-900 dark:text-white">Retenciones al facturar a Persona Moral: </strong>
+                      <strong className="text-[#111827] dark:text-white">Retenciones al facturar a Persona Moral: </strong>
                       {result.cfdi.active
                         ? result.cfdi.legalBasisNote
                         : 'Cuando una Persona Física factura a una Persona Moral aplican retenciones obligatorias de ISR (Art. 113-J LISR: 1.25% en RESICO PF; Art. 106 LISR: 10% en servicios profesionales/arrendamiento de PFAE) y de IVA (Art. 1-A LIVA: 2/3 del IVA en servicios/arrendamiento o 4% en autotransporte). Las retenciones mal calculadas en el CFDI provocan rechazos de pago o diferencias ante el SAT.'}
                     </p>
                   )}
                   <p>
-                    <strong className="text-slate-900 dark:text-white">Límites y riesgos clave: </strong>
+                    <strong className="text-[#111827] dark:text-white">Límites y riesgos clave: </strong>
                     {result.regime.limitsAndRisks}
                   </p>
                 </div>
@@ -875,9 +875,9 @@ export const TaxRegimeTab: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="tax-whatsapp-cta"
-              className="w-full min-h-[50px] inline-flex items-center justify-center gap-2.5 rounded-lg bg-[#0F172A] dark:bg-[#C5A059] px-5 py-3 text-sm font-semibold text-white dark:text-[#0F172A] hover:bg-slate-800 dark:hover:bg-[#D5B26B] transition-colors"
+              className="w-full min-h-[50px] inline-flex items-center justify-center gap-2.5 rounded-md bg-[#111827] dark:bg-[#C5A059] px-5 py-3 text-[14.5px] font-semibold text-[#F9F7F2] dark:text-[#090E19] hover:bg-[#1E293B] dark:hover:bg-[#D8B978] transition-colors"
             >
-              <MessageCircle className="w-4 h-4 text-[#C5A059] dark:text-[#0F172A] shrink-0" aria-hidden="true" />
+              <MessageCircle className="w-4 h-4 text-[#C5A059] dark:text-[#090E19] shrink-0" aria-hidden="true" />
               <span>Revisar planeación fiscal por WhatsApp</span>
             </a>
           </div>
