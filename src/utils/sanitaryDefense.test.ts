@@ -24,8 +24,13 @@ test('SANITARY_ESTABLISHMENTS provides complete obligations matrix and checklist
   }
 });
 
-test('evaluateSanitaryRisk classifies green, yellow, and red risk levels accurately', () => {
+test('evaluateSanitaryRisk classifies pending, green, yellow, and red risk levels accurately', () => {
   const est = SANITARY_ESTABLISHMENTS.find((e) => e.id === 'estetica')!;
+
+  const empty = evaluateSanitaryRisk('estetica', {});
+  assert.equal(empty.level, 'pendiente');
+  assert.equal(empty.label, 'Pendiente de evaluar');
+  assert.equal(empty.answeredCount, 0);
 
   const allYes = Object.fromEntries(est.checklist.map((q) => [q.id, 'si' as const]));
   const green = evaluateSanitaryRisk('estetica', allYes);

@@ -78,7 +78,7 @@ export const SatContingencyTab: React.FC = () => {
               2. Meses de atraso acumulados
             </label>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Tasa de referencia mensual de recargos por mora: {SAT_SURCHARGE_MONTHLY_RATE_PERCENT}% (Art. 21 CFF).
+              Tasa de referencia mensual de recargos por mora: {SAT_SURCHARGE_MONTHLY_RATE_PERCENT}% (Art. 11 LIF 2026 / Art. 21 CFF).
             </p>
             <div className="mt-2.5 relative">
               <input

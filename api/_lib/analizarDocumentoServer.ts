@@ -1,12 +1,11 @@
 import { GoogleGenAI, Type } from '@google/genai';
-import { RADAR_PIN } from '../../src/config/firmConfig.js';
 import {
   formatServerGeminiError,
   getGenAIClient,
   parseRequestBody,
   type ApiResult,
 } from './geminiServer.js';
-import { timingSafeStringEqual } from './triggerRadarServer.js';
+import { isValidRadarPin } from './radarAuth.js';
 
 export const ANALIZAR_DOCUMENTO_MODEL = 'gemini-2.5-flash';
 
@@ -209,10 +208,7 @@ export async function handleAnalizarDocumento(
   const now = options.now ?? new Date();
 
   const body = parseRequestBody(rawBody);
-  const submittedPin = typeof body.pin === 'string' ? body.pin.trim() : '';
-  const expectedPin = (env.ADMIN_PIN || RADAR_PIN).trim();
-
-  if (!submittedPin || !expectedPin || !timingSafeStringEqual(submittedPin, expectedPin)) {
+  if (!isValidRadarPin(body.pin, env)) {
     return {
       status: 401,
       body: { ok: false, error: 'PIN inválido o no autorizado para analizar documentos.' },

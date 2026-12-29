@@ -11,6 +11,12 @@ import {
 } from './api/_lib/geminiServer.js';
 import { handleTriggerRadar } from './api/_lib/triggerRadarServer.js';
 import { handleAnalizarDocumento } from './api/_lib/analizarDocumentoServer.js';
+import { handleVerifyRadarPin } from './api/_lib/radarAuth.js';
+import {
+  aiPublicRateLimiter,
+  getClientIpFromHeaders,
+  pinVerifyRateLimiter,
+} from './api/_lib/rateLimit.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,25 +64,58 @@ async function startServer() {
     return res.status(200).json({ ready: false, records: [] });
   });
 
+  // Rate limit helper for public AI endpoints
+  const checkAiRateLimit = (req: express.Request, res: express.Response): boolean => {
+    const ip = getClientIpFromHeaders(req.headers, req.ip || req.socket.remoteAddress);
+    const decision = aiPublicRateLimiter.check(ip);
+    if (!decision.allowed) {
+      res.setHeader('Retry-After', String(decision.retryAfterSeconds));
+      res.status(429).json({
+        error: `Demasiadas consultas seguidas. Espera ${decision.retryAfterSeconds} segundos antes de volver a intentar.`,
+      });
+      return false;
+    }
+    return true;
+  };
+
   // 1. Multi-turn Legal Assistant Chat (with optional Google Search Grounding)
   app.post('/api/gemini/chat', async (req, res) => {
+    if (!checkAiRateLimit(req, res)) return;
     const result = await handleLegalChat(req.body);
     return res.status(result.status).json(result.body);
   });
 
   // 2. Search Grounding for live Mexican legal/tax updates (RMF, CFF, 69-B, DOF)
   app.post('/api/gemini/legal-search', async (req, res) => {
+    if (!checkAiRateLimit(req, res)) return;
     const result = await handleLegalSearch(req.body);
     return res.status(result.status).json(result.body);
   });
 
   // 3. Maps Grounding for Courts, SAT, TFJA, IMSS & Fiscal Offices in Tabasco & Q. Roo
   app.post('/api/gemini/maps', async (req, res) => {
+    if (!checkAiRateLimit(req, res)) return;
     const result = await handleLegalMaps(req.body);
     return res.status(result.status).json(result.body);
   });
 
-  // 4. Manual GitHub Actions trigger for Radar Fiscal workflow (radar_diario.yml)
+  // 4. Server-side PIN verification for Private Radar Panel
+  app.post('/api/verify-radar-pin', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const ip = getClientIpFromHeaders(req.headers, req.ip || req.socket.remoteAddress);
+    const decision = pinVerifyRateLimiter.check(ip);
+    if (!decision.allowed) {
+      res.setHeader('Retry-After', String(decision.retryAfterSeconds));
+      return res.status(429).json({
+        ok: false,
+        error: `Demasiados intentos. Espera ${decision.retryAfterSeconds} segundos antes de volver a intentar.`,
+      });
+    }
+    const result = await handleVerifyRadarPin(req.body);
+    return res.status(result.status).json(result.body);
+  });
+
+  // 5. Manual GitHub Actions trigger for Radar Fiscal workflow (radar_diario.yml)
   app.post('/api/trigger-radar', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const result = await handleTriggerRadar(req.body);

@@ -75,29 +75,37 @@ export const SanitaryDiagnosticTab: React.FC = () => {
   });
 
   const statusStyles =
-    evaluation.level === 'alto'
+    evaluation.level === 'pendiente'
       ? {
-          card: 'bg-red-50/80 border-red-200 dark:bg-red-950/35 dark:border-red-900/60',
-          title: 'text-red-800 dark:text-red-300',
-          metric: 'text-red-700 dark:text-red-400',
-          bar: 'bg-red-600 dark:bg-red-500',
-          Icon: ShieldAlert,
+          card: 'bg-slate-50 border-slate-200 dark:bg-[#0B1220] dark:border-slate-700',
+          title: 'text-slate-900 dark:text-slate-100',
+          metric: 'text-slate-600 dark:text-slate-300',
+          bar: 'bg-slate-400 dark:bg-slate-500',
+          Icon: ClipboardCheck,
         }
-      : evaluation.level === 'medio'
+      : evaluation.level === 'alto'
         ? {
-            card: 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/35 dark:border-amber-900/60',
-            title: 'text-amber-900 dark:text-amber-300',
-            metric: 'text-amber-700 dark:text-amber-400',
-            bar: 'bg-amber-500',
-            Icon: AlertTriangle,
+            card: 'bg-red-50/80 border-red-200 dark:bg-red-950/35 dark:border-red-900/60',
+            title: 'text-red-800 dark:text-red-300',
+            metric: 'text-red-700 dark:text-red-400',
+            bar: 'bg-red-600 dark:bg-red-500',
+            Icon: ShieldAlert,
           }
-        : {
-            card: 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/60',
-            title: 'text-emerald-900 dark:text-emerald-300',
-            metric: 'text-emerald-700 dark:text-emerald-400',
-            bar: 'bg-emerald-600 dark:bg-emerald-500',
-            Icon: ShieldCheck,
-          };
+        : evaluation.level === 'medio'
+          ? {
+              card: 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/35 dark:border-amber-900/60',
+              title: 'text-amber-900 dark:text-amber-300',
+              metric: 'text-amber-700 dark:text-amber-400',
+              bar: 'bg-amber-500',
+              Icon: AlertTriangle,
+            }
+          : {
+              card: 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/60',
+              title: 'text-emerald-900 dark:text-emerald-300',
+              metric: 'text-emerald-700 dark:text-emerald-400',
+              bar: 'bg-emerald-600 dark:bg-emerald-500',
+              Icon: ShieldCheck,
+            };
 
   const StatusIcon = statusStyles.Icon;
 

@@ -181,10 +181,10 @@ test('PFAE invoicing Persona Moral: 10% ISR + 2/3 IVA for Servicios, 0% ISR for 
   assert.equal(freight.ivaPayable, 4000); // 16000 - 8000 acreditable - 4000 retained
 });
 
-test('PFAE applies progressive LISR monthly tariff on net utility and accredits IVA', () => {
+test('PFAE applies progressive LISR monthly tariff (Anexo 8 RMF 2026) on net utility and accredits IVA', () => {
   const pfaeDirect = calculatePfaeMonthlyIsr(90000);
   assert.equal(pfaeDirect.marginalRatePercent, 30);
-  assert.equal(pfaeDirect.isr, 21466.99);
+  assert.equal(pfaeDirect.isr, 20736.08);
 
   const result = calculateTaxEstimation({
     regimeId: 'pfae',
@@ -196,11 +196,11 @@ test('PFAE applies progressive LISR monthly tariff on net utility and accredits 
   });
 
   assert.equal(result.taxableBase, 90000);
-  assert.equal(result.isrAmount, 21466.99);
+  assert.equal(result.isrAmount, 20736.08);
   assert.equal(result.ivaTrasladado, 24000);
   assert.equal(result.ivaAcreditable, 9600);
   assert.equal(result.ivaPayable, 14400);
-  assert.equal(result.totalEstimatedTax, 35866.99);
+  assert.equal(result.totalEstimatedTax, 35136.08);
 });
 
 test('RESICO PM and PM Régimen General never activate Persona Física withholdings', () => {
@@ -234,14 +234,14 @@ test('RESICO PM and PM Régimen General never activate Persona Física withholdi
   assert.equal(pmLoss.ivaCreditBalance, 6400);
 });
 
-test('SAT contingency estimator calculates 1.47% monthly surcharges, 55-75% fines, and 60-month cap', () => {
+test('SAT contingency estimator calculates 2.07% monthly surcharges (LIF 2026), 55-75% fines, and 60-month cap', () => {
   const normal = calculateSatContingency({ omittedTax: 100000, monthsLate: 10 });
-  assert.equal(normal.accumulatedSurchargeRatePercent, 14.7);
-  assert.equal(normal.surchargesAmount, 14700);
+  assert.equal(normal.accumulatedSurchargeRatePercent, 20.7);
+  assert.equal(normal.surchargesAmount, 20700);
   assert.equal(normal.fineMinAmount, 55000);
   assert.equal(normal.fineMaxAmount, 75000);
-  assert.equal(normal.totalMinContingency, 169700);
-  assert.equal(normal.totalMaxContingency, 189700);
+  assert.equal(normal.totalMinContingency, 175700);
+  assert.equal(normal.totalMaxContingency, 195700);
   assert.equal(normal.cappedAtFiveYears, false);
   assert.ok(
     normal.whatsappMessage.includes('contingencia fiscal de $100,000.00 con 10 meses de atraso')
@@ -250,7 +250,7 @@ test('SAT contingency estimator calculates 1.47% monthly surcharges, 55-75% fine
   const capped = calculateSatContingency({ omittedTax: 50000, monthsLate: 72 });
   assert.equal(capped.cappedAtFiveYears, true);
   assert.equal(capped.effectiveMonthsForSurcharges, 60);
-  assert.equal(capped.accumulatedSurchargeRatePercent, 88.2);
+  assert.equal(capped.accumulatedSurchargeRatePercent, 124.2);
 });
 
 test('Mercantile moratory interest calculates total payable and flags usury thresholds', () => {

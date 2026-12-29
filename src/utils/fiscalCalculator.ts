@@ -210,24 +210,24 @@ interface PfaeTariffRow {
 }
 
 /**
- * Tarifa mensual vigente de ISR para Personas Físicas con Actividad Empresarial y Profesional
- * (Anexo 8 RMF / Art. 106 y Art. 152 LISR).
+ * Tarifa mensual vigente 2026 de ISR para Personas Físicas con Actividad Empresarial y Profesional
+ * (Anexo 8 RMF 2026 / Art. 106 y Art. 152 LISR).
  */
 export const PFAE_MONTHLY_TARIFF: PfaeTariffRow[] = [
-  { lowerLimit: 0.01, upperLimit: 746.04, fixedQuota: 0, ratePercent: 1.92 },
-  { lowerLimit: 746.05, upperLimit: 6332.05, fixedQuota: 14.32, ratePercent: 6.4 },
-  { lowerLimit: 6332.06, upperLimit: 11128.01, fixedQuota: 371.83, ratePercent: 10.88 },
-  { lowerLimit: 11128.02, upperLimit: 12935.82, fixedQuota: 893.63, ratePercent: 16.0 },
-  { lowerLimit: 12935.83, upperLimit: 15487.71, fixedQuota: 1182.88, ratePercent: 17.92 },
-  { lowerLimit: 15487.72, upperLimit: 31236.49, fixedQuota: 1640.18, ratePercent: 21.36 },
-  { lowerLimit: 31236.5, upperLimit: 49233.0, fixedQuota: 5004.12, ratePercent: 23.52 },
-  { lowerLimit: 49233.01, upperLimit: 93993.9, fixedQuota: 9236.89, ratePercent: 30.0 },
-  { lowerLimit: 93993.91, upperLimit: 125325.2, fixedQuota: 22665.17, ratePercent: 32.0 },
-  { lowerLimit: 125325.21, upperLimit: 375975.61, fixedQuota: 32691.18, ratePercent: 34.0 },
-  { lowerLimit: 375975.62, upperLimit: Infinity, fixedQuota: 117912.32, ratePercent: 35.0 },
+  { lowerLimit: 0.01, upperLimit: 844.59, fixedQuota: 0, ratePercent: 1.92 },
+  { lowerLimit: 844.6, upperLimit: 7168.51, fixedQuota: 16.22, ratePercent: 6.4 },
+  { lowerLimit: 7168.52, upperLimit: 12598.02, fixedQuota: 420.95, ratePercent: 10.88 },
+  { lowerLimit: 12598.03, upperLimit: 14644.64, fixedQuota: 1011.68, ratePercent: 16.0 },
+  { lowerLimit: 14644.65, upperLimit: 17533.64, fixedQuota: 1339.14, ratePercent: 17.92 },
+  { lowerLimit: 17533.65, upperLimit: 35362.83, fixedQuota: 1856.84, ratePercent: 21.36 },
+  { lowerLimit: 35362.84, upperLimit: 55736.68, fixedQuota: 5665.16, ratePercent: 23.52 },
+  { lowerLimit: 55736.69, upperLimit: 106410.5, fixedQuota: 10457.09, ratePercent: 30.0 },
+  { lowerLimit: 106410.51, upperLimit: 141880.66, fixedQuota: 25659.23, ratePercent: 32.0 },
+  { lowerLimit: 141880.67, upperLimit: 425641.99, fixedQuota: 37009.69, ratePercent: 34.0 },
+  { lowerLimit: 425642.0, upperLimit: Infinity, fixedQuota: 133488.54, ratePercent: 35.0 },
 ];
 
-export const SAT_SURCHARGE_MONTHLY_RATE_PERCENT = 1.47;
+export const SAT_SURCHARGE_MONTHLY_RATE_PERCENT = 2.07; // Art. 11 LIF 2026 / Art. 21 CFF (mora)
 export const SAT_SURCHARGE_MAX_MONTHS = 60; // Art. 21 CFF (5 años)
 export const SAT_FINE_MIN_PERCENT = 55;
 export const SAT_FINE_MAX_PERCENT = 75;

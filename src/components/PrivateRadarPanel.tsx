@@ -19,7 +19,6 @@ import {
   Upload,
 } from 'lucide-react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { RADAR_PIN } from '../config/firmConfig';
 import { auth } from '../lib/firebase';
 import {
   saveRadarProspectToCloud,
@@ -168,6 +167,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
   const [pinInput, setPinInput] = useState('');
   const [sessionPin, setSessionPin] = useState('');
   const [pinError, setPinError] = useState('');
+  const [verifyingPin, setVerifyingPin] = useState(false);
   const [triggeringRadar, setTriggeringRadar] = useState(false);
 
   const [baseProspects, setBaseProspects] = useState<RadarProspect[]>(DEMO_RADAR_PROSPECTS);
@@ -340,16 +340,41 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
 
   if (!isOpen) return null;
 
-  const handlePinSubmit = (e: React.FormEvent) => {
+  const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanedPin = pinInput.trim();
-    if (cleanedPin === RADAR_PIN) {
-      setUnlocked(true);
-      setSessionPin(cleanedPin);
-      setPinError('');
-      setPinInput('');
-    } else {
-      setPinError('PIN incorrecto. Verifica la clave de acceso del despacho.');
+    if (!cleanedPin) {
+      setPinError('Ingresa tu PIN de acceso.');
+      return;
+    }
+    if (verifyingPin) return;
+    setVerifyingPin(true);
+    setPinError('');
+    try {
+      const response = await fetch('/api/verify-radar-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: cleanedPin }),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+
+      if (response.ok && payload?.ok) {
+        setUnlocked(true);
+        setSessionPin(cleanedPin);
+        setPinError('');
+        setPinInput('');
+      } else {
+        setPinError(
+          payload?.error || 'PIN incorrecto. Verifica la clave de acceso del despacho.'
+        );
+      }
+    } catch {
+      setPinError('No fue posible validar el PIN en el servidor. Verifica tu conexión.');
+    } finally {
+      setVerifyingPin(false);
     }
   };
 
@@ -693,9 +718,10 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               <div className="flex items-center gap-3 pt-1">
                 <button
                   type="submit"
-                  className="flex-1 min-h-[46px] rounded-lg bg-[#0F172A] text-white dark:bg-[#C5A059] dark:text-[#0F172A] text-sm font-semibold hover:bg-slate-800 dark:hover:bg-[#D5B26B] transition-colors"
+                  disabled={verifyingPin}
+                  className="flex-1 min-h-[46px] rounded-lg bg-[#0F172A] text-white dark:bg-[#C5A059] dark:text-[#0F172A] text-sm font-semibold hover:bg-slate-800 dark:hover:bg-[#D5B26B] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Desbloquear Radar
+                  {verifyingPin ? 'Verificando...' : 'Desbloquear Radar'}
                 </button>
                 <button
                   type="button"

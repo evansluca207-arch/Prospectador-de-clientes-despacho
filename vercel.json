@@ -2,6 +2,12 @@
   "functions": {
     "api/gemini/*.ts": {
       "maxDuration": 30
+    },
+    "api/analizar-documento.ts": {
+      "maxDuration": 30
+    },
+    "api/trigger-radar.ts": {
+      "maxDuration": 30
     }
   },
   "rewrites": [

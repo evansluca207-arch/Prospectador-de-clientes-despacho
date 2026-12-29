@@ -758,7 +758,7 @@ export interface SanitaryRiskEvaluation {
   score: number;
   maxScore: number;
   compliancePercent: number;
-  level: 'bajo' | 'medio' | 'alto';
+  level: 'pendiente' | 'bajo' | 'medio' | 'alto';
   label: string;
   summary: string;
   redFlags: SanitaryChecklistItem[];
@@ -811,25 +811,30 @@ export function evaluateSanitaryRisk(
 
   const compliancePercent = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
 
-  let level: 'bajo' | 'medio' | 'alto';
+  let level: 'pendiente' | 'bajo' | 'medio' | 'alto';
   let label: string;
   let summary: string;
 
-  if (closureAlert || compliancePercent < 55) {
+  if (answeredCount === 0) {
+    level = 'pendiente';
+    label = 'Pendiente de evaluar';
+    summary =
+      'Responde al menos un punto del checklist para calcular tu semáforo preventivo ante COFEPRIS / Autoridad Estatal.';
+  } else if (closureAlert || (answeredCount === establishment.checklist.length && compliancePercent < 55)) {
     level = 'alto';
     label = 'Semáforo Rojo · Riesgo Alto de Sanción o Clausura';
     summary =
       'Se detectaron omisiones críticas en puntos prioritarios de verificación sanitaria. Conviene corregir y blindar documentalmente antes de una visita.';
-  } else if (redFlags.length > 0 || compliancePercent < 85) {
-    level = 'medio';
-    label = 'Semáforo Amarillo · Vulnerabilidades Moderadas';
-    summary =
-      'Tienes bases de cumplimiento, pero existen brechas que pueden derivar en actas de observación o multas administrativas en UMAs.';
   } else if (answeredCount < establishment.checklist.length) {
     level = 'medio';
     label = 'Diagnóstico en progreso';
     summary =
       'Responde todos los puntos del checklist para obtener una evaluación precisa de riesgo ante COFEPRIS / Autoridad Estatal.';
+  } else if (redFlags.length > 0 || compliancePercent < 85) {
+    level = 'medio';
+    label = 'Semáforo Amarillo · Vulnerabilidades Moderadas';
+    summary =
+      'Tienes bases de cumplimiento, pero existen brechas que pueden derivar en actas de observación o multas administrativas en UMAs.';
   } else {
     level = 'bajo';
     label = 'Semáforo Verde · Cumplimiento Sólido';

@@ -1,6 +1,7 @@
-import crypto from 'crypto';
-import { RADAR_PIN } from '../../src/config/firmConfig.js';
 import { parseRequestBody, type ApiResult } from './geminiServer.js';
+import { isValidRadarPin, timingSafeStringEqual } from './radarAuth.js';
+
+export { timingSafeStringEqual };
 
 export const GITHUB_RADAR_DISPATCH_URL =
   'https://api.github.com/repos/evansluca207-arch/Prospectador-de-clientes-despacho/actions/workflows/radar_diario.yml/dispatches';
@@ -15,17 +16,6 @@ export interface TriggerRadarOptions {
   fetchImpl?: ServerFetchLike;
 }
 
-export function timingSafeStringEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, 'utf8');
-  const bufB = Buffer.from(b, 'utf8');
-  if (bufA.length !== bufB.length) {
-    // Compare against itself to avoid leaking length timing trivially
-    crypto.timingSafeEqual(bufA, bufA);
-    return false;
-  }
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
 export async function handleTriggerRadar(
   rawBody: unknown,
   options: TriggerRadarOptions = {}
@@ -34,10 +24,7 @@ export async function handleTriggerRadar(
   const fetchImpl = options.fetchImpl ?? fetch;
 
   const body = parseRequestBody(rawBody);
-  const submittedPin = typeof body.pin === 'string' ? body.pin.trim() : '';
-  const expectedPin = (env.ADMIN_PIN || RADAR_PIN).trim();
-
-  if (!submittedPin || !expectedPin || !timingSafeStringEqual(submittedPin, expectedPin)) {
+  if (!isValidRadarPin(body.pin, env)) {
     return {
       status: 401,
       body: { ok: false, error: 'PIN inválido o no autorizado para ejecutar el Radar.' },

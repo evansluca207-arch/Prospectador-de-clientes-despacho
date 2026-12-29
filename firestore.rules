@@ -48,6 +48,7 @@ service cloud.firestore {
 
     function isValidFuente(val) {
       return val is string && val.size() <= 40 && (
+        val == 'DOF / Periódicos Oficiales' ||
         val == 'Estrados SAT/Estatal' ||
         val == '69-B Presuntos' ||
         val == 'Art. 69 Créditos Exigibles' ||

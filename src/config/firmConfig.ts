@@ -1,11 +1,10 @@
 /**
  * Configuración global editable del despacho LG Consultoría Jurídica & Administrativa.
- * Modifica WHATSAPP_NUMBER, RADAR_PIN y los periodos vacacionales según las publicaciones del DOF/RMF.
+ * Modifica WHATSAPP_NUMBER y los periodos vacacionales según las publicaciones del DOF/RMF.
+ * El PIN del Radar Privado se valida exclusivamente en el servidor mediante ADMIN_PIN.
  */
 
 export const WHATSAPP_NUMBER = '529842623261';
-
-export const RADAR_PIN = '5427';
 
 export const FIRM_INFO = {
   brandName: 'LG Consultoría Jurídica & Administrativa',
@@ -84,6 +83,7 @@ export const CONFIGURABLE_VACATION_PERIODS: VacationPeriod[] = [
     start: '2027-03-25',
     end: '2027-03-26',
   },
+  // Periodos vacacionales generales SAT / TFJA 2027: agregar fechas exactas en cuanto se publiquen en DOF / RMF 2027.
 ];
 
 export function buildWhatsAppUrl(message: string, phoneNumber: string = WHATSAPP_NUMBER): string {
