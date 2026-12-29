@@ -1,4 +1,4 @@
-# Security Specification — Vega & Salgado Radar Fiscal Firestore Rules
+# Security Specification — LG Consultoría Jurídica & Administrativa Radar Fiscal Firestore Rules
 
 ## 1. Data Invariants
 1. **Default Deny**: All unspecified paths under `/databases/{database}/documents` are denied for read and write.

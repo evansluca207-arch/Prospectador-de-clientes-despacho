@@ -2,10 +2,10 @@ import { buildWhatsAppUrl, FIRM_INFO, WHATSAPP_NUMBER } from '../config/firmConf
 
 export const PUBLIC_APP_URL = 'https://lg-consultoria-juridica-fiscal.vercel.app';
 
-export const SHARE_TOOL_TITLE = `${FIRM_INFO.brandName} — Herramientas Fiscales y Legales Gratuitas`;
+export const SHARE_TOOL_TITLE = `${FIRM_INFO.brandName} — Herramientas Fiscales y Defensa Sanitaria`;
 
 export const SHARE_TOOL_TEXT =
-  `Te comparto esta herramienta gratuita y 100% anónima de ${FIRM_INFO.brandName} para calcular plazos fatales SAT/IMSS, retenciones y revisar proveedores 69-B sin subir datos de clientes:`;
+  `Te comparto esta herramienta gratuita y 100% anónima de ${FIRM_INFO.brandName} para calcular plazos fatales SAT/IMSS/COFEPRIS, retenciones y autodiagnóstico de Defensa Sanitaria sin subir datos de clientes:`;
 
 export interface ShareToolPayload {
   title: string;
@@ -61,18 +61,78 @@ export function buildDeadlineStrategyWhatsAppUrl(
   return buildWhatsAppUrl(buildDeadlineStrategyWhatsAppMessage(context), phoneNumber);
 }
 
-export type HighRisk69BStatus = 'Presunto' | 'Definitivo';
+export interface SanitaryRiskStrategyContext {
+  establishmentName: string;
+  riskLabel: string;
+  compliancePercent: number;
+  redFlagsCount: number;
+  closureAlert: boolean;
+}
 
-export function build69BStrategyWhatsAppMessage(status: HighRisk69BStatus): string {
+export function buildSanitaryRiskWhatsAppMessage(
+  context: SanitaryRiskStrategyContext
+): string {
+  const closureNote = context.closureAlert
+    ? ' Con riesgo prioritario de suspensión/clausura.'
+    : '';
   return (
-    `Hola, consulté el Verificador 69-B anónimo de ${FIRM_INFO.brandName} y el resultado arrojó estatus: ${status} (Art. 69-B CFF). ` +
-    `Deseo consultar estrategia legal y de blindaje fiscal.`
+    `Hola, realicé el autodiagnóstico anónimo de Defensa Sanitaria en ${FIRM_INFO.brandName}. ` +
+    `Giro: ${context.establishmentName} | Resultado: ${context.riskLabel} (${context.compliancePercent}% de cumplimiento, ${context.redFlagsCount} puntos por atender).${closureNote} ` +
+    `Deseo orientación preventiva o de blindaje ante COFEPRIS / Autoridad Sanitaria.`
   );
 }
 
-export function build69BStrategyWhatsAppUrl(
-  status: HighRisk69BStatus,
+export function buildSanitaryRiskWhatsAppUrl(
+  context: SanitaryRiskStrategyContext,
   phoneNumber: string = WHATSAPP_NUMBER
 ): string {
-  return buildWhatsAppUrl(build69BStrategyWhatsAppMessage(status), phoneNumber);
+  return buildWhatsAppUrl(buildSanitaryRiskWhatsAppMessage(context), phoneNumber);
+}
+
+export interface SanitaryFinesStrategyContext {
+  infractionsCount: number;
+  totalMinUma: number;
+  totalMaxUma: number;
+  totalMinMxnFormatted: string;
+  totalMaxMxnFormatted: string;
+  isRecidivist: boolean;
+}
+
+export function buildSanitaryFinesWhatsAppMessage(
+  context: SanitaryFinesStrategyContext
+): string {
+  const recNote = context.isRecidivist ? ' (escenario reincidente x2)' : '';
+  return (
+    `Hola, estimé una contingencia sanitaria en UMAs en ${FIRM_INFO.brandName}. ` +
+    `Supuestos seleccionados: ${context.infractionsCount}${recNote} | ` +
+    `Rango estimado: ${context.totalMinUma} a ${context.totalMaxUma} UMAs (${context.totalMinMxnFormatted} – ${context.totalMaxMxnFormatted}). ` +
+    `Deseo revisar estrategia de prevención o defensa ante COFEPRIS.`
+  );
+}
+
+export function buildSanitaryFinesWhatsAppUrl(
+  context: SanitaryFinesStrategyContext,
+  phoneNumber: string = WHATSAPP_NUMBER
+): string {
+  return buildWhatsAppUrl(buildSanitaryFinesWhatsAppMessage(context), phoneNumber);
+}
+
+export function buildSanitaryCrisisWhatsAppMessage(
+  scenario: 'verificacion' | 'clausura'
+): string {
+  const label =
+    scenario === 'verificacion'
+      ? 'Verificación sanitaria en curso'
+      : 'Suspensión o clausura sanitaria ya aplicada';
+  return (
+    `Hola, solicito apoyo urgente de Defensa Sanitaria con ${FIRM_INFO.brandName}. ` +
+    `Escenario: ${label}. Deseo orientación inmediata sobre acta, plazos y estrategia legal.`
+  );
+}
+
+export function buildSanitaryCrisisWhatsAppUrl(
+  scenario: 'verificacion' | 'clausura',
+  phoneNumber: string = WHATSAPP_NUMBER
+): string {
+  return buildWhatsAppUrl(buildSanitaryCrisisWhatsAppMessage(scenario), phoneNumber);
 }

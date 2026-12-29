@@ -6,7 +6,7 @@ import {
 } from '../utils/publicToolShare';
 
 interface ShareToolButtonProps {
-  toolId: 'plazos' | 'verificador-69b' | 'calculadoras-fiscales';
+  toolId: 'plazos' | 'defensa-sanitaria' | 'calculadoras-fiscales';
 }
 
 export const ShareToolButton: React.FC<ShareToolButtonProps> = ({ toolId }) => {
@@ -39,7 +39,7 @@ export const ShareToolButton: React.FC<ShareToolButtonProps> = ({ toolId }) => {
   };
 
   const baseClasses =
-    'inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:border-[#C5A059] hover:text-[#0F172A] hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0';
+    'inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#C5A059] hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0';
 
   if (!canNativeShare) {
     return (
@@ -51,7 +51,7 @@ export const ShareToolButton: React.FC<ShareToolButtonProps> = ({ toolId }) => {
         aria-label="Compartir herramienta gratuita por WhatsApp"
         className={baseClasses}
       >
-        <Share2 className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+        <Share2 className="w-3.5 h-3.5 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0" aria-hidden="true" />
         <span>Compartir herramienta</span>
       </a>
     );
@@ -68,12 +68,12 @@ export const ShareToolButton: React.FC<ShareToolButtonProps> = ({ toolId }) => {
       >
         {sharedFeedback ? (
           <>
-            <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-            <span className="text-emerald-700">Enlace compartido</span>
+            <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <span className="text-emerald-700 dark:text-emerald-400">Enlace compartido</span>
           </>
         ) : (
           <>
-            <Share2 className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+            <Share2 className="w-3.5 h-3.5 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0" aria-hidden="true" />
             <span>Compartir herramienta</span>
           </>
         )}

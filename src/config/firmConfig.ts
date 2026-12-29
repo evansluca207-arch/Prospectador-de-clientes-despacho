@@ -10,7 +10,7 @@ export const RADAR_PIN = '5427';
 export const FIRM_INFO = {
   brandName: 'LG Consultoría Jurídica & Administrativa',
   fullTitle: 'LG Consultoría Jurídica & Administrativa',
-  specialties: 'Derecho Fiscal, Administrativo, Mercantil, Civil y Bancario',
+  specialties: 'Derecho Fiscal, Administrativo, Mercantil, Civil y Defensa Sanitaria',
   email: 'contacto@lgconsultoria.mx',
   logoUrl: '/assets/aistudio/LG_logo_transparente_maestro_0374dfc9.png',
   offices: {

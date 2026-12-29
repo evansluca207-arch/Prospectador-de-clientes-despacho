@@ -50,7 +50,7 @@ export const LEAD_STATUSES: LeadStatus[] = [
   'Descartado',
 ];
 
-export const RADAR_STATUS_STORAGE_KEY = 'vega_salgado_radar_statuses_v1';
+export const RADAR_STATUS_STORAGE_KEY = 'lg_radar_statuses_v1';
 export const RADAR_NOTES_STORAGE_KEY = 'lg_radar_private_notes_v1';
 export const RADAR_IMPORTED_PROSPECTS_STORAGE_KEY = 'lg_radar_imported_documents_v1';
 export const CALCULATOR_PUBLIC_URL = 'https://lg-consultoria-juridica-fiscal.vercel.app';

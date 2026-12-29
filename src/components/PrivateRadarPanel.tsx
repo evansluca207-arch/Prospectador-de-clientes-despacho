@@ -106,27 +106,30 @@ function getUrgencyBadgeStyle(urgency: RadarUrgency): {
 } {
   if (urgency === 'Alta') {
     return {
-      classes: 'bg-red-50 text-red-700 border border-red-200',
+      classes:
+        'bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/35 dark:text-red-300 dark:border-red-900/60',
       label: 'Urgencia Alta',
     };
   }
   if (urgency === 'Media') {
     return {
-      classes: 'bg-amber-50 text-amber-800 border border-amber-200',
+      classes:
+        'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/35 dark:text-amber-300 dark:border-amber-900/60',
       label: 'Urgencia Media',
     };
   }
   return {
-    classes: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+    classes:
+      'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-900/60',
     label: 'Preventivo',
   };
 }
 
 function getProceduralStageBadgeClasses(impugnable: boolean): string {
   if (impugnable) {
-    return 'bg-emerald-50 text-emerald-900 border border-emerald-300';
+    return 'bg-emerald-50 text-emerald-900 border border-emerald-300 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-900/60';
   }
-  return 'bg-slate-100 text-slate-700 border border-slate-200';
+  return 'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700';
 }
 
 const DetailTextWithLinks: React.FC<{ text: string }> = ({ text }) => {
@@ -141,11 +144,11 @@ const DetailTextWithLinks: React.FC<{ text: string }> = ({ text }) => {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="radar-detail-link"
-            className="text-[#0F172A] underline decoration-[#C5A059] underline-offset-2 hover:text-[#9A7A3A] font-medium break-all"
+            className="text-[#0F172A] dark:text-slate-100 underline decoration-[#C5A059] underline-offset-2 hover:text-[#9A7A3A] dark:hover:text-[#D9BA78] font-medium break-all"
           >
             {part.label}
             <ExternalLink
-              className="inline-block w-3 h-3 ml-1 -mt-0.5 text-[#9A7A3A] align-middle"
+              className="inline-block w-3 h-3 ml-1 -mt-0.5 text-[#9A7A3A] dark:text-[#D9BA78] align-middle"
               aria-hidden="true"
             />
           </a>
@@ -621,7 +624,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="radar-modal-title"
-        className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-slate-50 flex flex-col"
+        className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-slate-50 dark:bg-[#090F1D] flex flex-col"
       >
         <header className="sticky top-0 z-20 bg-[#0F172A] text-white border-b border-slate-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -641,19 +644,21 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
         </header>
 
         <div className="flex-1 flex items-center justify-center p-4 sm:p-6">
-          <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#0F172A] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#0F172A] dark:bg-[#1E293B] border border-transparent dark:border-slate-700 flex items-center justify-center shrink-0">
                 <Lock className="w-4 h-4 text-[#C5A059]" aria-hidden="true" />
               </div>
               <div>
                 <h2
                   id="radar-modal-title"
-                  className="font-serif text-lg font-semibold text-slate-900"
+                  className="font-serif text-lg font-semibold text-slate-900 dark:text-slate-100"
                 >
                   Acceso Privado del Despacho
                 </h2>
-                <p className="text-xs text-slate-500">LG Consultoría Jurídica &amp; Administrativa</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  LG Consultoría Jurídica &amp; Administrativa
+                </p>
               </div>
             </div>
 
@@ -661,7 +666,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               <div>
                 <label
                   htmlFor="radar-pin-input"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   PIN de socios autorizado
                 </label>
@@ -676,10 +681,10 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                     setPinError('');
                   }}
                   placeholder="Ingresa tu PIN de acceso"
-                  className="mt-2 w-full min-h-[46px] rounded-lg border border-slate-300 px-3.5 py-2.5 font-mono text-base tracking-widest text-slate-900 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                  className="mt-2 w-full min-h-[46px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3.5 py-2.5 font-mono text-base tracking-widest text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
                 />
                 {pinError && (
-                  <p role="alert" className="mt-2 text-xs text-red-600 font-medium">
+                  <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400 font-medium">
                     {pinError}
                   </p>
                 )}
@@ -688,14 +693,14 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               <div className="flex items-center gap-3 pt-1">
                 <button
                   type="submit"
-                  className="flex-1 min-h-[46px] rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="flex-1 min-h-[46px] rounded-lg bg-[#0F172A] text-white dark:bg-[#C5A059] dark:text-[#0F172A] text-sm font-semibold hover:bg-slate-800 dark:hover:bg-[#D5B26B] transition-colors"
                 >
                   Desbloquear Radar
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[46px] px-4 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="min-h-[46px] px-4 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   Cancelar
                 </button>
@@ -713,7 +718,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
       aria-modal="true"
       aria-labelledby="radar-modal-title"
       data-testid="radar-fullscreen-panel"
-      className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-slate-50"
+      className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-slate-50 dark:bg-[#090F1D]"
     >
       {/* Encabezado fijo (sticky top-0) compacto y ejecutivo */}
       <header className="sticky top-0 z-20 bg-[#0F172A] text-white border-b border-slate-800">
@@ -835,31 +840,31 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
           data-testid="radar-kpi-bar"
           className="grid grid-cols-3 gap-2.5 sm:gap-4"
         >
-          <div className="rounded-lg bg-white border border-slate-200 px-3 py-2.5 sm:px-4 sm:py-3">
-            <p className="text-[11px] font-medium text-slate-500 truncate">Total</p>
+          <div className="rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 px-3 py-2.5 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Total</p>
             <p
               data-testid="radar-kpi-total"
-              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-[#0F172A]"
+              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-[#0F172A] dark:text-slate-100"
             >
               {kpis.total}
             </p>
           </div>
 
-          <div className="rounded-lg bg-white border border-slate-200 px-3 py-2.5 sm:px-4 sm:py-3">
-            <p className="text-[11px] font-medium text-slate-500 truncate">Urgencia Alta</p>
+          <div className="rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 px-3 py-2.5 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Urgencia Alta</p>
             <p
               data-testid="radar-kpi-high-urgency"
-              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-red-700"
+              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-red-700 dark:text-red-400"
             >
               {kpis.highUrgency}
             </p>
           </div>
 
-          <div className="rounded-lg bg-white border border-slate-200 px-3 py-2.5 sm:px-4 sm:py-3">
-            <p className="text-[11px] font-medium text-slate-500 truncate">Contactados</p>
+          <div className="rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 px-3 py-2.5 sm:px-4 sm:py-3">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Contactados</p>
             <p
               data-testid="radar-kpi-contacted"
-              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-emerald-700"
+              className="mt-0.5 font-mono tabular-nums text-xl sm:text-2xl font-semibold text-emerald-700 dark:text-emerald-400"
             >
               {kpis.contacted}
             </p>
@@ -871,7 +876,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
           <div className="flex items-center gap-2">
             <div className="relative flex-1 min-w-0">
               <Search
-                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -880,7 +885,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Buscar prospecto por RFC, razón social o detalle"
                 placeholder="Buscar por RFC, empresa o detalle..."
-                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
               />
             </div>
 
@@ -891,8 +896,8 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               onClick={() => setFiltersOpen((prev) => !prev)}
               className={`inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 filtersOpen || activeFilterCount > 0
-                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white dark:border-[#C5A059] dark:bg-[#1E293B] dark:text-slate-100'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:bg-slate-800'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#C5A059]" aria-hidden="true" />
@@ -905,12 +910,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
           {filtersOpen && (
             <div
               id="radar-filters-drawer"
-              className="rounded-lg bg-white border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+              className="rounded-lg bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
             >
               <div>
                 <label
                   htmlFor="radar-filter-plaza"
-                  className="block text-[11px] font-semibold text-slate-600 mb-1"
+                  className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"
                 >
                   Plaza
                 </label>
@@ -918,7 +923,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                   id="radar-filter-plaza"
                   value={plazaFilter}
                   onChange={(e) => setPlazaFilter(e.target.value as 'Todas' | RadarPlaza)}
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                  className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none"
                 >
                   <option value="Todas">Todas las plazas</option>
                   {RADAR_PLAZAS.map((p) => (
@@ -932,7 +937,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               <div>
                 <label
                   htmlFor="radar-filter-fuente"
-                  className="block text-[11px] font-semibold text-slate-600 mb-1"
+                  className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"
                 >
                   Fuente
                 </label>
@@ -940,7 +945,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                   id="radar-filter-fuente"
                   value={fuenteFilter}
                   onChange={(e) => setFuenteFilter(e.target.value as 'Todas' | RadarFuente)}
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                  className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none"
                 >
                   <option value="Todas">Todas las fuentes</option>
                   {RADAR_FUENTES.map((f) => (
@@ -954,7 +959,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               <div>
                 <label
                   htmlFor="radar-filter-estado"
-                  className="block text-[11px] font-semibold text-slate-600 mb-1"
+                  className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"
                 >
                   Estado
                 </label>
@@ -962,7 +967,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                   id="radar-filter-estado"
                   value={estadoFilter}
                   onChange={(e) => setEstadoFilter(e.target.value as 'Todos' | LeadStatus)}
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                  className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none"
                 >
                   <option value="Todos">Todos los estados</option>
                   {LEAD_STATUSES.map((s) => (
@@ -976,22 +981,22 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
           )}
 
           {/* Interruptor destacado: Solo Impugnables (No firmes) */}
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-3.5 py-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
                 className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
                   onlyImpugnable
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                    : 'bg-slate-50 border-slate-200 text-[#9A7A3A]'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-950/35 dark:border-emerald-900/60 dark:text-emerald-300'
+                    : 'bg-slate-50 border-slate-200 text-[#9A7A3A] dark:bg-slate-800/80 dark:border-slate-700 dark:text-[#D9BA78]'
                 }`}
               >
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-semibold text-[#0F172A] leading-tight">
+                <p className="text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-slate-100 leading-tight">
                   Solo Impugnables (No firmes)
                 </p>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {impugnableCount} con defensa viable · 69-B Presuntos, Estrados y DOF / Periódicos Oficiales
                 </p>
               </div>
@@ -1007,7 +1012,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-[#C5A059]/60 ${
                 onlyImpugnable
                   ? 'bg-emerald-600 border-emerald-700'
-                  : 'bg-slate-200 border-slate-300 hover:bg-slate-300'
+                  : 'bg-slate-200 border-slate-300 hover:bg-slate-300 dark:bg-slate-700 dark:border-slate-600 dark:hover:bg-slate-600'
               }`}
             >
               <span
@@ -1027,17 +1032,17 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
             data-testid="radar-action-feedback"
             className={`rounded-lg border px-4 py-2.5 text-xs flex items-center justify-between gap-3 ${
               actionFeedback.type === 'error'
-                ? 'border-red-200 bg-red-50 text-red-700'
+                ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/35 dark:text-red-300'
                 : actionFeedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 font-medium'
-                  : 'border-slate-200 bg-white text-slate-700'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 font-medium dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-200'
             }`}
           >
             <span>{actionFeedback.text}</span>
             <button
               type="button"
               onClick={() => setActionFeedback(null)}
-              className="text-slate-500 hover:text-slate-900 font-medium shrink-0"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium shrink-0"
             >
               Ocultar
             </button>
@@ -1045,19 +1050,19 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
         )}
 
         {/* Contador compacto de resultados */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>
             Mostrando{' '}
-            <strong className="font-mono tabular-nums text-slate-800">
+            <strong className="font-mono tabular-nums text-slate-800 dark:text-slate-100">
               {filteredProspects.length}
             </strong>{' '}
             de{' '}
-            <strong className="font-mono tabular-nums text-slate-800">
+            <strong className="font-mono tabular-nums text-slate-800 dark:text-slate-100">
               {mergedProspects.length}
             </strong>{' '}
             prospectos
             {importedProspects.length > 0 && (
-              <span className="ml-1.5 text-emerald-700 font-medium">
+              <span className="ml-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
                 ({importedProspects.length} de documentos IA)
               </span>
             )}
@@ -1067,7 +1072,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               <button
                 type="button"
                 onClick={handleClearImportedDocuments}
-                className="text-slate-500 hover:text-red-700 font-medium"
+                className="text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 font-medium"
               >
                 Limpiar importados
               </button>
@@ -1076,7 +1081,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-[#9A7A3A] hover:text-[#0F172A] font-semibold"
+                className="text-[#9A7A3A] dark:text-[#D9BA78] hover:text-[#0F172A] dark:hover:text-white font-semibold"
               >
                 Limpiar filtros
               </button>
@@ -1086,11 +1091,11 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
 
         {/* Lista vacía */}
         {filteredProspects.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center space-y-2">
-            <p className="text-sm font-semibold text-slate-900">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-10 text-center space-y-2">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               No hay prospectos que coincidan con los filtros actuales
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Ajusta la búsqueda o limpia los filtros para ver todos los registros del Radar.
             </p>
           </div>
@@ -1109,15 +1114,17 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                   <article
                     key={p.id}
                     data-testid={`radar-card-${p.id}`}
-                    className="rounded-xl bg-white border border-slate-200 p-4 space-y-3.5"
+                    className="rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-4 space-y-3.5"
                   >
                     {/* Arriba: Nombre en negritas, RFC debajo e insignias (Urgencia + Fuente + Etapa Procesal) */}
                     <div className="space-y-2">
                       <div>
-                        <h3 className="text-sm font-bold text-slate-900 leading-snug break-words">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug break-words">
                           {p.razonSocial}
                         </h3>
-                        <p className="mt-0.5 font-mono text-xs text-slate-500">{p.rfc}</p>
+                        <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+                          {p.rfc}
+                        </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -1126,7 +1133,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                         >
                           {urgencyBadge.label}
                         </span>
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0F172A]/5 text-[#0F172A] border border-slate-200">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0F172A]/5 text-[#0F172A] border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">
                           {p.fuente}
                         </span>
                         {etapaProcesal && (
@@ -1135,7 +1142,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${getProceduralStageBadgeClasses(impugnable)}`}
                           >
                             {impugnable && (
-                              <ShieldCheck className="w-3 h-3 shrink-0 text-emerald-700" aria-hidden="true" />
+                              <ShieldCheck className="w-3 h-3 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                             )}
                             <span>{etapaProcesal}</span>
                           </span>
@@ -1144,25 +1151,27 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                     </div>
 
                     {/* Centro: Plaza, fecha de detección y texto completo del detalle */}
-                    <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-xs">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-600">
-                        <span className="font-semibold text-slate-800">{p.plaza}</span>
+                    <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-600 dark:text-slate-400">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
+                          {p.plaza}
+                        </span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums text-slate-500">
+                        <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           Detectado: {p.fechaDeteccion}
                         </span>
                       </div>
-                      <p className="text-slate-700 leading-relaxed">
+                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                         <DetailTextWithLinks text={p.detalle} />
                       </p>
                     </div>
 
                     {/* Seguimiento: Selector de estatus + Notas privadas (auto-guardado localStorage) */}
-                    <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+                    <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
                       <div>
                         <label
                           htmlFor={`mobile-status-${p.id}`}
-                          className="block text-[11px] font-semibold text-slate-600 mb-1"
+                          className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"
                         >
                           Estatus de seguimiento
                         </label>
@@ -1172,7 +1181,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                           onChange={(e) =>
                             void handleStatusChange(p, e.target.value as LeadStatus)
                           }
-                          className="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
+                          className="w-full min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
                         >
                           {LEAD_STATUSES.map((st) => (
                             <option key={st} value={st}>
@@ -1185,7 +1194,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                       <div>
                         <label
                           htmlFor={`mobile-note-${p.id}`}
-                          className="block text-[11px] font-semibold text-slate-600 mb-1"
+                          className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"
                         >
                           Notas privadas
                         </label>
@@ -1195,7 +1204,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                           value={noteValue}
                           onChange={(e) => handleNoteChange(p.id, e.target.value)}
                           placeholder="Escribe seguimiento, nombre de contacto o fecha de llamada..."
-                          className="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 resize-none"
+                          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-[#0B1220] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1220] focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 resize-none"
                         />
                       </div>
                     </div>
@@ -1214,9 +1223,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                                 ? 'Abrir WhatsApp con mensaje de cortesía técnica'
                                 : 'Abrir WhatsApp con texto listo para elegir contacto'
                             }
-                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-2.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] dark:bg-[#C5A059] px-2.5 py-2 text-xs font-semibold text-white dark:text-[#0F172A] hover:bg-slate-800 dark:hover:bg-[#D5B26B] transition-colors whitespace-nowrap"
                           >
-                            <MessageCircle className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+                            <MessageCircle
+                              className="w-3.5 h-3.5 text-[#C5A059] dark:text-[#0F172A] shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>WhatsApp</span>
                           </a>
 
@@ -1225,9 +1237,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                               href={mailtoUrl}
                               aria-label={`Enviar correo de cortesía a ${p.razonSocial}`}
                               title={`Redactar correo de cortesía para ${p.correo}`}
-                              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
                             >
-                              <Mail className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                              <Mail
+                                className="w-3.5 h-3.5 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0"
+                                aria-hidden="true"
+                              />
                               <span>Correo</span>
                             </a>
                           ) : (
@@ -1236,16 +1251,22 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                               onClick={() => void handleCopyCourtesyMessage(p)}
                               aria-label={`Copiar mensaje de cortesía para ${p.razonSocial}`}
                               title="Sin correo registrado: copiar mensaje de cortesía al portapapeles"
-                              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
                             >
                               {copiedId === p.id ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-                                  <span className="text-emerald-700">Copiado</span>
+                                  <Check
+                                    className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="text-emerald-700 dark:text-emerald-400">Copiado</span>
                                 </>
                               ) : (
                                 <>
-                                  <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+                                  <Copy
+                                    className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0"
+                                    aria-hidden="true"
+                                  />
                                   <span>Correo</span>
                                 </>
                               )}
@@ -1258,9 +1279,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                             rel="noopener noreferrer"
                             aria-label={`Investigar contacto de ${p.razonSocial} en Google`}
                             data-testid="radar-investigate-btn"
-                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
                           >
-                            <Globe className="w-3.5 h-3.5 text-[#0F172A] shrink-0" aria-hidden="true" />
+                            <Globe
+                              className="w-3.5 h-3.5 text-[#0F172A] dark:text-slate-200 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Investigar</span>
                           </a>
 
@@ -1269,9 +1293,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Buscar ${p.razonSocial} en Google Maps`}
-                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
                           >
-                            <MapPin className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                            <MapPin
+                              className="w-3.5 h-3.5 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Maps</span>
                           </a>
                         </div>
@@ -1285,18 +1312,18 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
             {/* VISTA ESCRITORIO (hidden md:block): Tabla completa en pantalla completa */}
             <div
               data-testid="radar-desktop-table"
-              className="hidden md:block rounded-xl border border-slate-200 bg-white overflow-x-auto"
+              className="hidden md:block rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] overflow-x-auto"
             >
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     <th className="py-3 px-5">Empresa / RFC y Detalle</th>
                     <th className="py-3 px-4">Plaza, Fuente y Urgencia</th>
                     <th className="py-3 px-4">Seguimiento y Notas Privadas</th>
                     <th className="py-3 px-5 text-right">Acciones Rápidas</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                   {filteredProspects.map((p) => {
                     const urgency = getProspectUrgency(p);
                     const urgencyBadge = getUrgencyBadgeStyle(urgency);
@@ -1305,10 +1332,10 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                     const noteValue = notesMap[p.id] ?? '';
 
                     return (
-                      <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                      <tr key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
                         <td className="py-3.5 px-5 align-top max-w-md">
-                          <div className="font-bold text-slate-900">{p.razonSocial}</div>
-                          <div className="mt-0.5 font-mono text-[11px] text-slate-500">{p.rfc}</div>
+                          <div className="font-bold text-slate-900 dark:text-slate-100">{p.razonSocial}</div>
+                          <div className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">{p.rfc}</div>
                           {etapaProcesal && (
                             <div className="mt-1.5">
                               <span
@@ -1316,28 +1343,28 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${getProceduralStageBadgeClasses(impugnable)}`}
                               >
                                 {impugnable && (
-                                  <ShieldCheck className="w-3 h-3 shrink-0 text-emerald-700" aria-hidden="true" />
+                                  <ShieldCheck className="w-3 h-3 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                                 )}
                                 <span>{etapaProcesal}</span>
                               </span>
                             </div>
                           )}
-                          <p className="mt-1.5 text-slate-600 leading-relaxed">
+                          <p className="mt-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
                             <DetailTextWithLinks text={p.detalle} />
                           </p>
                         </td>
 
                         <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                          <div className="font-semibold text-slate-900">{p.plaza}</div>
+                          <div className="font-semibold text-slate-900 dark:text-slate-100">{p.plaza}</div>
                           <div className="mt-1.5 flex flex-col items-start gap-1">
                             <span
                               className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${urgencyBadge.classes}`}
                             >
                               {urgencyBadge.label}
                             </span>
-                            <span className="text-[#9A7A3A] font-semibold">{p.fuente}</span>
+                            <span className="text-[#9A7A3A] dark:text-[#D9BA78] font-semibold">{p.fuente}</span>
                           </div>
-                          <div className="mt-1.5 font-mono tabular-nums text-[11px] text-slate-500">
+                          <div className="mt-1.5 font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
                             Detectado: {p.fechaDeteccion}
                           </div>
                         </td>
@@ -1350,7 +1377,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                               onChange={(e) =>
                                 void handleStatusChange(p, e.target.value as LeadStatus)
                               }
-                              className="w-full min-h-[36px] rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-[#0F172A] focus:outline-none"
+                              className="w-full min-h-[36px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1220] px-2.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none"
                             >
                               {LEAD_STATUSES.map((st) => (
                                 <option key={st} value={st}>
@@ -1365,7 +1392,7 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                               value={noteValue}
                               onChange={(e) => handleNoteChange(p.id, e.target.value)}
                               placeholder="Notas privadas..."
-                              className="w-full min-h-[34px] rounded-md border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#0F172A] focus:outline-none"
+                              className="w-full min-h-[34px] rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B1220] px-2.5 py-1 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B1220] focus:border-[#0F172A] dark:focus:border-[#C5A059] focus:outline-none"
                             />
                           </div>
                         </td>
@@ -1384,9 +1411,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                                       ? 'Abrir WhatsApp con mensaje de cortesía técnica'
                                       : 'Abrir WhatsApp con texto listo para elegir contacto'
                                   }
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md bg-[#0F172A] text-white font-semibold hover:bg-slate-800 whitespace-nowrap"
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md bg-[#0F172A] dark:bg-[#C5A059] text-white dark:text-[#0F172A] font-semibold hover:bg-slate-800 dark:hover:bg-[#D5B26B] whitespace-nowrap"
                                 >
-                                  <MessageCircle className="w-3.5 h-3.5 text-[#C5A059] shrink-0" aria-hidden="true" />
+                                  <MessageCircle
+                                    className="w-3.5 h-3.5 text-[#C5A059] dark:text-[#0F172A] shrink-0"
+                                    aria-hidden="true"
+                                  />
                                   <span>WhatsApp</span>
                                 </a>
 
@@ -1395,9 +1425,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                                     href={mailtoUrl}
                                     aria-label={`Enviar correo de cortesía a ${p.razonSocial}`}
                                     title={`Redactar correo de cortesía para ${p.correo}`}
-                                    className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                    className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
                                   >
-                                    <Mail className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                                    <Mail
+                                      className="w-3.5 h-3.5 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0"
+                                      aria-hidden="true"
+                                    />
                                     <span>Correo</span>
                                   </a>
                                 ) : (
@@ -1406,12 +1439,15 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                                     onClick={() => void handleCopyCourtesyMessage(p)}
                                     aria-label={`Copiar mensaje de cortesía para ${p.razonSocial}`}
                                     title="Sin correo registrado: copiar mensaje de cortesía al portapapeles"
-                                    className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                    className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
                                   >
                                     {copiedId === p.id ? (
                                       <>
-                                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-                                        <span className="text-emerald-700">Copiado</span>
+                                        <Check
+                                          className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"
+                                          aria-hidden="true"
+                                        />
+                                        <span className="text-emerald-700 dark:text-emerald-400">Copiado</span>
                                       </>
                                     ) : (
                                       <>
@@ -1428,9 +1464,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                                   rel="noopener noreferrer"
                                   aria-label={`Investigar contacto de ${p.razonSocial} en Google`}
                                   data-testid="radar-investigate-btn"
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
                                 >
-                                  <Globe className="w-3.5 h-3.5 text-[#0F172A] shrink-0" aria-hidden="true" />
+                                  <Globe
+                                    className="w-3.5 h-3.5 text-[#0F172A] dark:text-slate-200 shrink-0"
+                                    aria-hidden="true"
+                                  />
                                   <span>Investigar</span>
                                 </a>
 
@@ -1439,9 +1478,12 @@ export const PrivateRadarPanel: React.FC<PrivateRadarPanelProps> = ({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   aria-label={`Buscar ${p.razonSocial} en Google Maps`}
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-100 whitespace-nowrap"
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
                                 >
-                                  <MapPin className="w-3.5 h-3.5 text-[#9A7A3A] shrink-0" aria-hidden="true" />
+                                  <MapPin
+                                    className="w-3.5 h-3.5 text-[#9A7A3A] dark:text-[#D9BA78] shrink-0"
+                                    aria-hidden="true"
+                                  />
                                   <span>Maps</span>
                                 </a>
                               </div>

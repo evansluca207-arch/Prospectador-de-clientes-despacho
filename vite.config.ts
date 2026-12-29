@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'LG Consultoría Jurídica & Administrativa',
           short_name: 'LG Legal',
           description:
-            'Calculadora de plazos fatales en México, verificador 69-B SAT y diagnóstico de blindaje corporativo en Villahermosa y Cancún.',
+            'Calculadora de plazos fatales en México, Defensa Sanitaria COFEPRIS y blindaje corporativo en Villahermosa y Cancún.',
           theme_color: '#0F172A',
           background_color: '#0F172A',
           display: 'standalone',

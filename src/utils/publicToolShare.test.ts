@@ -1,23 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  build69BStrategyWhatsAppMessage,
-  build69BStrategyWhatsAppUrl,
   buildDeadlineStrategyWhatsAppMessage,
   buildDeadlineStrategyWhatsAppUrl,
+  buildSanitaryCrisisWhatsAppMessage,
+  buildSanitaryFinesWhatsAppMessage,
+  buildSanitaryRiskWhatsAppMessage,
+  buildSanitaryRiskWhatsAppUrl,
   buildToolShareWhatsAppUrl,
   getShareToolPayload,
   PUBLIC_APP_URL,
 } from './publicToolShare';
 import { WHATSAPP_NUMBER } from '../config/firmConfig';
 
-test('share tool payload and WhatsApp fallback include required copy and public URL', () => {
+test('share tool payload and WhatsApp fallback include Defensa Sanitaria copy and public URL', () => {
   const payload = getShareToolPayload();
   assert.equal(payload.url, PUBLIC_APP_URL);
   assert.ok(payload.text.includes('LG Consultoría Jurídica & Administrativa'));
-  assert.ok(payload.text.includes('SAT/IMSS'));
-  assert.ok(payload.text.includes('retenciones'));
-  assert.ok(payload.text.includes('69-B'));
+  assert.ok(payload.text.includes('COFEPRIS'));
+  assert.ok(payload.text.includes('Defensa Sanitaria'));
+  assert.equal(payload.text.includes('69-B'), false);
   assert.ok(payload.text.includes('sin subir datos de clientes'));
 
   const waFallback = buildToolShareWhatsAppUrl();
@@ -55,15 +57,39 @@ test('deadline strategy WhatsApp message contains only calculated context and ta
   assert.ok(decodeURIComponent(url).includes('Plazo vencido (0 días hábiles restantes)'));
 });
 
-test('69-B strategy WhatsApp message includes only Presunto/Definitivo status without RFC or client data', () => {
-  const msgPresunto = build69BStrategyWhatsAppMessage('Presunto');
-  assert.ok(msgPresunto.includes('Presunto'));
-  assert.ok(msgPresunto.includes('69-B'));
-  assert.equal(msgPresunto.toUpperCase().includes('RFC'), false);
+test('sanitary defense WhatsApp helpers contain only anonymous evaluation context', () => {
+  const riskMsg = buildSanitaryRiskWhatsAppMessage({
+    establishmentName: 'Clínica de Medicina Estética o Spa Médico',
+    riskLabel: 'Semáforo Rojo · Riesgo Alto',
+    compliancePercent: 42,
+    redFlagsCount: 3,
+    closureAlert: true,
+  });
+  assert.ok(riskMsg.includes('Defensa Sanitaria'));
+  assert.ok(riskMsg.includes('42%'));
+  assert.ok(riskMsg.includes('suspensión/clausura'));
+  assert.equal(riskMsg.toUpperCase().includes('RFC'), false);
 
-  const urlDefinitivo = build69BStrategyWhatsAppUrl('Definitivo');
-  assert.ok(urlDefinitivo.startsWith(`https://wa.me/${WHATSAPP_NUMBER}?text=`));
-  const decoded = decodeURIComponent(urlDefinitivo);
-  assert.ok(decoded.includes('Definitivo'));
-  assert.equal(decoded.includes('CSE180412AB9'), false);
+  const riskUrl = buildSanitaryRiskWhatsAppUrl({
+    establishmentName: 'Farmacia',
+    riskLabel: 'Semáforo Amarillo',
+    compliancePercent: 72,
+    redFlagsCount: 1,
+    closureAlert: false,
+  });
+  assert.ok(riskUrl.startsWith(`https://wa.me/${WHATSAPP_NUMBER}?text=`));
+
+  const finesMsg = buildSanitaryFinesWhatsAppMessage({
+    infractionsCount: 2,
+    totalMinUma: 4000,
+    totalMaxUma: 16000,
+    totalMinMxnFormatted: '$469,240.00',
+    totalMaxMxnFormatted: '$1,876,960.00',
+    isRecidivist: true,
+  });
+  assert.ok(finesMsg.includes('reincidente x2'));
+  assert.ok(finesMsg.includes('16000 UMAs'));
+
+  const crisisMsg = buildSanitaryCrisisWhatsAppMessage('clausura');
+  assert.ok(crisisMsg.includes('clausura sanitaria'));
 });

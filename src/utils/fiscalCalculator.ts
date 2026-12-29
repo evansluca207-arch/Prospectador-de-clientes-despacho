@@ -913,7 +913,7 @@ export function calculateMercantileInterest(
       'Con tasas anualizadas entre 36% y 60%, los juzgados mercantiles en México contrastan la tasa contra el Costo Anual Total (CAT) más alto de Banxico para créditos similares y pueden moderar los intereses si advierten desproporción.';
   }
 
-  const whatsappMessage = `Hola, calculé un adeudo mercantil/bancario de $${formatPlainAmount(
+  const whatsappMessage = `Hola, calculé un adeudo mercantil de $${formatPlainAmount(
     totalPayable
   )}. Necesito asesoría para cobro o defensa.`;
 

@@ -15,14 +15,14 @@ const renderSegments = (segments: InlineSegment[]) =>
   segments.map((seg, idx) => {
     if (seg.type === 'bold') {
       return (
-        <strong key={idx} className="font-semibold text-[#0F172A]">
+        <strong key={idx} className="font-semibold text-[#0F172A] dark:text-white">
           {seg.text}
         </strong>
       );
     }
     if (seg.type === 'italic') {
       return (
-        <em key={idx} className="italic text-slate-800">
+        <em key={idx} className="italic text-slate-800 dark:text-slate-200">
           {seg.text}
         </em>
       );
@@ -31,7 +31,7 @@ const renderSegments = (segments: InlineSegment[]) =>
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[0.9em] text-[#0F172A]"
+          className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[0.9em] text-[#0F172A] dark:text-[#D9BA78]"
         >
           {seg.text}
         </code>
@@ -52,7 +52,7 @@ export const LegalMarkdown: React.FC<LegalMarkdownProps> = ({
   return (
     <div
       data-testid="legal-markdown-body"
-      className={`space-y-3 text-slate-800 ${sizeConfig.bodyClass}`}
+      className={`space-y-3 text-slate-800 dark:text-slate-200 ${sizeConfig.bodyClass}`}
     >
       {blocks.map((block, index) => {
         if (block.type === 'heading') {
@@ -60,7 +60,7 @@ export const LegalMarkdown: React.FC<LegalMarkdownProps> = ({
             return (
               <h3
                 key={index}
-                className={`pt-2 first:pt-0 font-serif font-semibold text-[#0F172A] tracking-tight border-b border-slate-100 pb-1 ${sizeConfig.headingClass}`}
+                className={`pt-2 first:pt-0 font-serif font-semibold text-[#0F172A] dark:text-slate-100 tracking-tight border-b border-slate-100 dark:border-slate-800 pb-1 ${sizeConfig.headingClass}`}
               >
                 {renderSegments(block.segments)}
               </h3>
@@ -69,7 +69,7 @@ export const LegalMarkdown: React.FC<LegalMarkdownProps> = ({
           return (
             <h4
               key={index}
-              className={`pt-2 first:pt-0 font-semibold text-[#0F172A] tracking-tight ${sizeConfig.headingClass}`}
+              className={`pt-2 first:pt-0 font-semibold text-[#0F172A] dark:text-slate-100 tracking-tight ${sizeConfig.headingClass}`}
             >
               {renderSegments(block.segments)}
             </h4>
@@ -78,7 +78,7 @@ export const LegalMarkdown: React.FC<LegalMarkdownProps> = ({
 
         if (block.type === 'paragraph') {
           return (
-            <p key={index} className="text-slate-700 leading-relaxed">
+            <p key={index} className="text-slate-700 dark:text-slate-300 leading-relaxed">
               {renderSegments(block.segments)}
             </p>
           );
@@ -88,7 +88,7 @@ export const LegalMarkdown: React.FC<LegalMarkdownProps> = ({
           return (
             <ul
               key={index}
-              className="list-disc pl-5 space-y-1.5 text-slate-700 marker:text-[#C5A059]"
+              className="list-disc pl-5 space-y-1.5 text-slate-700 dark:text-slate-300 marker:text-[#C5A059]"
             >
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="leading-relaxed pl-0.5">
@@ -103,7 +103,7 @@ export const LegalMarkdown: React.FC<LegalMarkdownProps> = ({
           return (
             <ol
               key={index}
-              className="list-decimal pl-5 space-y-1.5 text-slate-700 marker:font-semibold marker:text-[#0F172A]"
+              className="list-decimal pl-5 space-y-1.5 text-slate-700 dark:text-slate-300 marker:font-semibold marker:text-[#0F172A] dark:marker:text-[#D9BA78]"
             >
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="leading-relaxed pl-0.5">
@@ -118,14 +118,14 @@ export const LegalMarkdown: React.FC<LegalMarkdownProps> = ({
           return (
             <blockquote
               key={index}
-              className="border-l-2 border-[#C5A059]/70 bg-slate-50/70 pl-3.5 py-2 pr-3 rounded-r text-slate-700 italic"
+              className="border-l-2 border-[#C5A059]/70 bg-slate-50/70 dark:bg-slate-800/60 pl-3.5 py-2 pr-3 rounded-r text-slate-700 dark:text-slate-300 italic"
             >
               {renderSegments(block.segments)}
             </blockquote>
           );
         }
 
-        return <hr key={index} className="border-slate-200 my-2" />;
+        return <hr key={index} className="border-slate-200 dark:border-slate-800 my-2" />;
       })}
     </div>
   );

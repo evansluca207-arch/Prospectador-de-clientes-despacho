@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
+import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -82,10 +83,21 @@ async function startServer() {
     return res.status(result.status).json(result.body);
   });
 
+  const httpServer = http.createServer(app);
+
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
+    const disableHmr = process.env.DISABLE_HMR === 'true' || Boolean(process.env.K_SERVICE);
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: !disableHmr,
+        // Attach Vite's WebSocket endpoint to the Express HTTP server on port 3000.
+        // In Vite 8 middlewareMode, leaving ws unspecified or false still makes @vite/client
+        // dial port 24678 and throw "WebSocket closed without opened." behind single-port proxies.
+        ws: { server: httpServer },
+        watch: disableHmr ? null : {},
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -97,7 +109,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(
       `LG Consultoría Jurídica & Administrativa LegalTech PWA listening on http://0.0.0.0:${PORT}`
     );

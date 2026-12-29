@@ -10,7 +10,8 @@ export type AuthorityId =
   | 'imss_infonavit'
   | 'finanzas_tabasco'
   | 'satq_qroo'
-  | 'juzgado_mercantil';
+  | 'juzgado_mercantil'
+  | 'cofepris_sanitaria';
 
 export interface AuthorityOption {
   id: AuthorityId;
@@ -80,9 +81,15 @@ export const AUTHORITIES: AuthorityOption[] = [
   },
   {
     id: 'juzgado_mercantil',
-    name: 'Juzgado Mercantil / Bancario (Tabasco y Quintana Roo)',
-    shortName: 'Juzgado Mercantil / Bancario',
+    name: 'Juzgado Mercantil / Civil (Tabasco y Quintana Roo)',
+    shortName: 'Juzgado Mercantil / Civil',
     scope: 'Jurisdicción Judicial Mercantil y Civil',
+  },
+  {
+    id: 'cofepris_sanitaria',
+    name: 'COFEPRIS / Autoridad Sanitaria (Defensa Sanitaria)',
+    shortName: 'COFEPRIS / Sanitaria',
+    scope: 'Jurisdicción Administrativa y Sanitaria',
   },
 ];
 
@@ -143,7 +150,7 @@ export const LEGAL_ACTS: LegalActOption[] = [
     suggestedDefenses: [
       'Contestación de demanda y oposición de excepciones (Art. 8° LGTOC y 1403 Código de Comercio)',
       'Impugnación de intereses usurarios y objeción de firma o alteración del título',
-      'Estrategia de negociación bancaria o reestructura judicial con control de embargo',
+      'Estrategia de negociación o reestructura judicial con control de embargo',
     ],
     legalBasis: 'Art. 1396, 1399 y 1075 Código de Comercio',
     surteEfectosNote:
@@ -158,11 +165,43 @@ export const LEGAL_ACTS: LegalActOption[] = [
     suggestedDefenses: [
       'Contestación integral de demanda y planteamiento de reconvención en su caso',
       'Excepciones de incompetencia, prescripción, falta de legitimación o improcedencia de la vía',
-      'Preparación de pruebas periciales contables, bancarias o contractuales',
+      'Preparación de pruebas periciales contables o contractuales',
     ],
     legalBasis: 'Art. 1378 y 1075 Código de Comercio · CPC Tabasco / Q. Roo',
     surteEfectosNote:
       'El emplazamiento surte efectos al día hábil siguiente (Art. 1075 Código de Comercio), iniciando el cómputo de 15 días hábiles al día hábil posterior. En materia civil estatal puede variar a 9 días hábiles según código local.',
+  },
+  {
+    id: 'sancion_sanitaria_cofepris',
+    authorityIds: ['cofepris_sanitaria'],
+    name: 'Multa, Suspensión o Clausura Sanitaria (COFEPRIS / Estatal)',
+    primaryDays: 15,
+    primaryDefenseLabel: 'Recurso de Inconformidad o Juicio de Amparo Indirecto (con suspensión)',
+    secondaryDays: 30,
+    secondaryDefenseLabel: 'Juicio Contencioso Administrativo ante TFJA (resolución definitiva)',
+    suggestedDefenses: [
+      'Impugnación de acta de verificación sanitaria por vicios de fundamentación o competencia',
+      'Recurso de Inconformidad (Art. 438 Ley General de Salud) o Amparo Indirecto con suspensión de clausura',
+      'Acreditación de cumplimiento sanitario y solicitud de levantamiento de medida de seguridad',
+    ],
+    legalBasis: 'Art. 438 y 439 Ley General de Salud · Art. 17 Ley de Amparo · Art. 13 LFPCA',
+    surteEfectosNote:
+      'El plazo más apremiante para inconformidad administrativa o amparo indirecto contra suspensión o clausura es de 15 días hábiles. Contra la resolución definitiva de multa también puede valorarse el Juicio de Nulidad (30 días hábiles ante TFJA).',
+  },
+  {
+    id: 'acta_verificacion_sanitaria',
+    authorityIds: ['cofepris_sanitaria'],
+    name: 'Acta de Verificación Sanitaria / Emplazamiento (Observaciones)',
+    primaryDays: 5,
+    primaryDefenseLabel: 'Escrito de manifestaciones, pruebas y subsanación de observaciones',
+    suggestedDefenses: [
+      'Desahogo puntual de observaciones del acta de verificación dentro de los 5 días hábiles',
+      'Exhibición de aviso de funcionamiento, licencias sanitarias, bitácoras y evidencia fotográfica',
+      'Objeción formal de excesos u omisiones del verificador para prevenir clausura o multa',
+    ],
+    legalBasis: 'Art. 432 Ley General de Salud',
+    surteEfectosNote:
+      'Conforme al Art. 432 de la Ley General de Salud, el establecimiento cuenta con 5 días hábiles siguientes a la notificación para manifestar lo que a su derecho convenga y ofrecer pruebas.',
   },
 ];
 
